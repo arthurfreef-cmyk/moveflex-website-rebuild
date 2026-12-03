@@ -26,7 +26,7 @@
     const info=make('span','package-info');info.append(make('strong','',pack.title),make('small','',pack.subtitle));
     const price=make('span','package-price');price.append(make('strong','',money(pack.price)));if(pack.comparePrice>pack.price)price.append(make('s','',money(pack.comparePrice)));
     content.append(circle,info,price);label.append(input,content);if(pack.badge)label.append(make('span','package-badge',pack.badge));$('#packages').append(label);
-    input.addEventListener('change',()=>{selectedPackage=pack;renderSides();updateSticky();});
+    input.addEventListener('change',()=>{selectedPackage=pack;kitSide='Both';renderSides();updateSticky();});
   });
   function orderLines(){
     const quantity=selectedPackage.quantity;
