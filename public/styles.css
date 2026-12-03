@@ -316,3 +316,5 @@
 
 /* Wordmark da identidade CureFlex */
 .brand-wordmark{display:block;width:100%;font-size:25px;font-weight:850;line-height:1;letter-spacing:-.065em;color:#102f46;white-space:nowrap}.footer-brand .brand-wordmark{font-size:25px}@media(max-width:600px){.brand-wordmark,.footer-brand .brand-wordmark{font-size:23px}}
+
+.brand-logo{display:block;height:34px;width:auto;max-width:100%}@media(max-width:600px){.brand-logo{height:30px}}

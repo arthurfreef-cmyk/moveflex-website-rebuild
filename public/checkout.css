@@ -273,3 +273,5 @@ body.ck{margin:0;background:var(--light);color:var(--navy);font-family:var(--fon
 
 /* Wordmark da identidade CureFlex no checkout */
 .ck-brand .brand-wordmark{display:block;font-size:25px;font-weight:850;line-height:1;letter-spacing:-.065em;color:#102f46;white-space:nowrap}
+
+.brand-logo{display:block;height:34px;width:auto;max-width:100%}@media(max-width:600px){.brand-logo{height:30px}}
