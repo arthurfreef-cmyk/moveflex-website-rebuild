@@ -68,20 +68,8 @@
       <section class="ck-sec" aria-labelledby="t-pagamento">
         <h2 id="t-pagamento"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg> Pagamento</h2>
         <div class="ck-metodos" role="radiogroup" aria-label="Forma de pagamento">
-          <label class="ck-metodo"><input type="radio" name="metodo" value="pix"><span class="ck-metodo__c"><span class="ck-metodo__t"><span class="ck-metodo__l1"><b>Pix</b><span class="ck-bandeiras" aria-hidden="true"><span class="ck-bd ck-bd--pix"><img src="/assets/pagamento/pix.svg" alt="Pix" width="780" height="500" loading="lazy" decoding="async"></span></span></span><small>Com aprovação imediata</small></span></span></label>
+          <label class="ck-metodo"><input type="radio" name="metodo" value="pix" checked><span class="ck-metodo__c"><span class="ck-metodo__t"><span class="ck-metodo__l1"><b>Pix</b><span class="ck-bandeiras" aria-hidden="true"><span class="ck-bd ck-bd--pix"><img src="/assets/pagamento/pix.svg" alt="Pix" width="780" height="500" loading="lazy" decoding="async"></span></span></span><small>Com aprovação imediata</small></span></span></label>
         <div id="ck-pix-info" class="ck-box" hidden>Ao finalizar, mostramos o QR Code e o código Pix copia e cola. O pedido é confirmado assim que o pagamento é aprovado.</div>
-          <label class="ck-metodo"><input type="radio" name="metodo" value="cartao"><span class="ck-metodo__c"><span class="ck-metodo__t"><span class="ck-metodo__l1"><b>Cartão de crédito</b><span class="ck-bandeiras" id="ck-bandeiras" aria-hidden="true"></span></span><small id="ck-cartao-sub">Parcele em até 12x</small></span></span></label>
-        <div id="ck-cartao" class="ck-cartao" hidden>
-          <div class="ck-campo"><label for="f-cartao">Número do cartão</label><div class="ck-numero"><input id="f-cartao" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000"><span class="ck-marca" id="ck-marca" aria-live="polite"></span></div><small class="ck-erro" id="e-f-cartao"></small></div>
-          <div class="ck-campo"><label for="f-titular">Nome impresso no cartão</label><input id="f-titular" autocomplete="cc-name"><small class="ck-erro" id="e-f-titular"></small></div>
-          <div class="ck-dupla ck-fixa">
-            <div class="ck-campo"><label for="f-validade">Validade</label><input id="f-validade" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA"><small class="ck-erro" id="e-f-validade"></small></div>
-            <div class="ck-campo"><label for="f-cvv">CVV</label><input id="f-cvv" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"><small class="ck-erro" id="e-f-cvv"></small></div>
-          </div>
-          <label class="ck-check"><input type="checkbox" id="f-mesmo-cpf" checked> O cartão está no meu CPF</label>
-          <div class="ck-campo" id="w-cpf-titular" hidden><label for="f-cpf-titular">CPF do titular do cartão</label><input id="f-cpf-titular" inputmode="numeric" placeholder="000.000.000-00"><small class="ck-erro" id="e-f-cpf-titular"></small></div>
-          <div class="ck-campo"><label for="f-parcelas">Parcelas</label><select id="f-parcelas"></select><small class="ck-nota" id="ck-nota-juros"></small></div>
-        </div>
         </div>
       </section>
 
@@ -106,7 +94,7 @@
 
       <div class="ck-erro-geral" id="ck-erro-geral" role="alert" hidden></div>
       <button type="submit" class="ck-btn ck-btn--pagar" id="ck-pagar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="ck-pagar-txt">COMPRAR AGORA</span><span class="ck-giro" aria-hidden="true" hidden></span></button>
-      <div class="ck-aceitamos"><small>Formas de pagamento</small><div id="ck-aceitamos" class="ck-bandeiras" aria-hidden="true"></div></div>
+      <div class="ck-aceitamos"><small>Forma de pagamento</small><div id="ck-aceitamos" class="ck-bandeiras" aria-hidden="true"></div></div>
       <ul class="ck-selos">
         <li><span class="ck-selo-i"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Compra segura</b><small>Seus dados protegidos</small></li>
         <li><span class="ck-selo-i"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><b>Site com SSL</b><small>Conexão criptografada</small></li>
