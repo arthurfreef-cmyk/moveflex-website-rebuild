@@ -117,9 +117,9 @@
     e.preventDefault();
     const lines=orderLines();
     saveCart(lines);
-    const cart=readCart();if(cart){renderOrder(cart);openOrderDialog();}
     currentTrackingOrder={value:selectedPackage.price,currency:config.currency,items:lines.map(line=>({id:'MF-'+sizes[choices[0].size].label+'-'+(line.side==='Left'?'E':'D'),quantity:line.quantity}))};
     window.MoveFlexPixel?.addToCart(currentTrackingOrder);
+    window.location.href='/checkout/';
   });
   // Vindo de outra página pelo ícone do carrinho (/?carrinho=1): abre o pop-up e limpa o endereço.
   if(new URLSearchParams(window.location.search).has('carrinho')){try{history.replaceState(null,'',window.location.pathname+window.location.hash);}catch(e){}setTimeout(window.mfAbrirCarrinho,60);}
