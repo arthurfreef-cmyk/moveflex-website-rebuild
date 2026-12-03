@@ -1,20 +1,133 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <meta http-equiv="refresh" content="0;url=/#tamanhos">
-  <title>Finalização temporariamente indisponível | CureFlex</title>
-  <style>
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f5f7f8;color:#17364a;font:16px/1.5 Arial,sans-serif}.notice{width:min(100%,480px);padding:32px;border-radius:18px;background:#fff;text-align:center;box-shadow:0 12px 40px #102f4612}h1{font-size:24px;margin:0 0 12px}p{color:#536674;margin:0 0 22px}a{display:inline-block;padding:14px 22px;border-radius:10px;background:#102f46;color:#fff;text-decoration:none;font-weight:700}
-  </style>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#102f46">
+<title>Finalizar compra | CureFlex</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://usemoveflex.com/checkout/">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+<link rel="stylesheet" href="/checkout.css?v=20261124il">
 </head>
-<body>
-  <main class="notice">
-    <h1>Estamos preparando uma nova finalização</h1>
-    <p>O checkout anterior foi desativado temporariamente. Você será levado de volta à página da CureFlex para continuar navegando.</p>
-    <a href="/#tamanhos">Voltar à loja</a>
-  </main>
-</body>
-</html>
+<body class="ck">
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1478223261133376&amp;ev=PageView&amp;noscript=1"></noscript>
+<header class="ck-header"><div class="ck-col-wrap ck-header__in">
+  <a class="ck-brand" href="/" aria-label="CureFlex, voltar à loja"><img class="brand-logo" src="/assets/cureflex-logo.png" alt="CureFlex" width="168" height="34"></a>
+  <span class="ck-secure"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span>Compra segura<br><small>com a CureFlex</small></span></span>
+</div></header>
+
+<main class="ck-col-wrap ck-main" id="ck-main">
+  <div id="ck-vazio" class="ck-card ck-vazio" hidden>
+    <h1>Seu carrinho está vazio</h1>
+    <p>Escolha o tamanho e a quantidade da sua Cureknee para continuar.</p>
+    <a class="ck-btn" href="/#tamanhos">Escolher minha Cureknee</a>
+  </div>
+
+  <ol class="ck-passos" id="ck-passos" aria-label="Etapas da compra">
+    <li class="atual"><span>1</span>Carrinho</li><li><span>2</span>Entrega e pagamento</li><li><span>3</span>Confirmação</li>
+  </ol>
+  <section id="ck-cart-step" class="ck-card ck-cart-step" aria-labelledby="ck-cart-title">
+    <div class="ck-resumo__topo"><h1 id="ck-cart-title">Seu carrinho</h1><a class="ck-link" href="/#tamanhos">Editar pedido</a></div>
+    <div class="ck-item"><img src="/assets/moveflex-produto-1.jpg" width="72" height="72" alt="Joelheira Cureknee"><div class="ck-item__t"><b>Joelheira Cureknee</b><span id="cart-pacote"></span><ul id="cart-itens" class="ck-itens"></ul></div><b class="ck-item__p" id="cart-preco"></b></div>
+    <dl class="ck-totais"><div class="ck-total"><dt>Total dos produtos</dt><dd id="cart-total"></dd></div></dl>
+    <p class="ck-cart-note">O frete será calculado na próxima etapa, após informar seu CEP.</p>
+    <button type="button" class="ck-btn ck-btn--pagar" id="ck-ir-entrega">CONTINUAR PARA ENTREGA</button>
+    <p class="ck-cart-back"><a href="/">Continuar comprando</a></p>
+  </section>
+
+  <div id="ck-recuperado" class="ck-recuperado" hidden role="status"></div>
+  <div id="ck-conteudo" hidden>
+    <form id="ck-form" novalidate autocomplete="on">
+
+      <section class="ck-sec" id="s-dados" aria-labelledby="t-contato">
+        <h2 id="t-contato"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg> Seus dados</h2>
+        <div class="ck-campo"><label for="f-nome">Nome completo</label><input id="f-nome" name="name" autocomplete="name" required><small class="ck-erro" id="e-f-nome"></small></div>
+        <div class="ck-campo"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required><small class="ck-erro" id="e-f-email"></small><small class="ck-nota" id="ck-consent">Usamos seu e-mail para avisos do pedido e para lembrar de uma compra não finalizada.</small></div>
+        <div class="ck-dupla">
+          <div class="ck-campo"><label for="f-celular">Celular (WhatsApp)</label><input id="f-celular" name="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 99999-9999" required><small class="ck-erro" id="e-f-celular"></small></div>
+          <div class="ck-campo"><label for="f-cpf">CPF</label><input id="f-cpf" name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required><small class="ck-erro" id="e-f-cpf"></small></div>
+        </div>
+      </section>
+
+      <section class="ck-sec" id="s-endereco" aria-labelledby="t-entrega">
+        <h2 id="t-entrega"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg> Endereço de entrega</h2>
+        <div class="ea-grid">
+          <div class="ck-campo ea-cep"><label for="f-cep">CEP</label><input id="f-cep" name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" required><small class="ck-erro" id="e-f-cep"></small><div class="ea-ajuda"><a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a><small class="ck-status" id="st-cep" aria-live="polite"></small></div></div>
+          <div class="ck-campo ea-rua"><label for="f-rua">Endereço</label><input id="f-rua" name="street" autocomplete="address-line1" required><small class="ck-erro" id="e-f-rua"></small></div>
+          <div class="ck-campo ea-num"><label for="f-numero">Número</label><input id="f-numero" name="number" autocomplete="off" required><small class="ck-erro" id="e-f-numero"></small></div>
+          <div class="ck-campo ea-comp"><label for="f-compl">Complemento <i>(opcional)</i></label><input id="f-compl" name="complement" autocomplete="address-line2"></div>
+          <div class="ck-campo ea-bairro"><label for="f-bairro">Bairro</label><input id="f-bairro" name="district" autocomplete="off" maxlength="40" required><small class="ck-erro" id="e-f-bairro"></small></div>
+          <div class="ck-campo ea-cidade"><label for="f-cidade">Cidade</label><input id="f-cidade" name="city" autocomplete="address-level2" required><small class="ck-erro" id="e-f-cidade"></small></div>
+          <div class="ck-campo ea-uf"><label for="f-uf">UF</label><input id="f-uf" name="state" maxlength="2" autocomplete="address-level1" required><small class="ck-erro" id="e-f-uf"></small></div>
+        </div>
+      </section>
+
+      <section class="ck-sec" aria-labelledby="t-opcoes">
+        <h2 id="t-opcoes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> Opções de entrega</h2>
+        <div id="ck-frete" class="ck-frete" aria-live="polite"><p class="ck-dica">Informe o CEP para ver o prazo de entrega.</p></div>
+      </section>
+
+      <section class="ck-sec" aria-labelledby="t-pagamento">
+        <h2 id="t-pagamento"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg> Pagamento</h2>
+        <div class="ck-metodos" role="radiogroup" aria-label="Forma de pagamento">
+          <label class="ck-metodo"><input type="radio" name="metodo" value="pix"><span class="ck-metodo__c"><span class="ck-metodo__t"><span class="ck-metodo__l1"><b>Pix</b><span class="ck-bandeiras" aria-hidden="true"><span class="ck-bd ck-bd--pix"><img src="/assets/pagamento/pix.svg" alt="Pix" width="780" height="500" loading="lazy" decoding="async"></span></span></span><small>Com aprovação imediata</small></span></span></label>
+        <div id="ck-pix-info" class="ck-box" hidden>Ao finalizar, mostramos o QR Code e o código Pix copia e cola. O pedido é confirmado assim que o pagamento é aprovado.</div>
+          <label class="ck-metodo"><input type="radio" name="metodo" value="cartao"><span class="ck-metodo__c"><span class="ck-metodo__t"><span class="ck-metodo__l1"><b>Cartão de crédito</b><span class="ck-bandeiras" id="ck-bandeiras" aria-hidden="true"></span></span><small id="ck-cartao-sub">Parcele em até 12x</small></span></span></label>
+        <div id="ck-cartao" class="ck-cartao" hidden>
+          <div class="ck-campo"><label for="f-cartao">Número do cartão</label><div class="ck-numero"><input id="f-cartao" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000"><span class="ck-marca" id="ck-marca" aria-live="polite"></span></div><small class="ck-erro" id="e-f-cartao"></small></div>
+          <div class="ck-campo"><label for="f-titular">Nome impresso no cartão</label><input id="f-titular" autocomplete="cc-name"><small class="ck-erro" id="e-f-titular"></small></div>
+          <div class="ck-dupla ck-fixa">
+            <div class="ck-campo"><label for="f-validade">Validade</label><input id="f-validade" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA"><small class="ck-erro" id="e-f-validade"></small></div>
+            <div class="ck-campo"><label for="f-cvv">CVV</label><input id="f-cvv" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"><small class="ck-erro" id="e-f-cvv"></small></div>
+          </div>
+          <label class="ck-check"><input type="checkbox" id="f-mesmo-cpf" checked> O cartão está no meu CPF</label>
+          <div class="ck-campo" id="w-cpf-titular" hidden><label for="f-cpf-titular">CPF do titular do cartão</label><input id="f-cpf-titular" inputmode="numeric" placeholder="000.000.000-00"><small class="ck-erro" id="e-f-cpf-titular"></small></div>
+          <div class="ck-campo"><label for="f-parcelas">Parcelas</label><select id="f-parcelas"></select><small class="ck-nota" id="ck-nota-juros"></small></div>
+        </div>
+        </div>
+      </section>
+
+      <details class="ck-sec ck-sec--cupom" id="s-cupom">
+        <summary><span class="ck-cupom__t"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg> Cupom de desconto <i>(opcional)</i></span><svg class="ck-cupom__seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="ck-cupom__f"><input id="f-cupom" placeholder="Digite seu cupom" autocomplete="off" aria-label="Código do cupom"><button type="button" class="ck-btn ck-btn--leve" id="ck-cupom-ok">Aplicar</button></div>
+        <small class="ck-nota" id="ck-cupom-msg" aria-live="polite"></small>
+      </details>
+
+      <section class="ck-sec ck-resumo" aria-labelledby="t-resumo">
+        <div class="ck-resumo__topo"><h2 id="t-resumo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg> Resumo do pedido</h2><a class="ck-link" href="/#tamanhos">Editar</a></div>
+        <div class="ck-item"><img src="/assets/moveflex-produto-1.jpg" width="64" height="64" alt="Joelheira Cureknee"><div class="ck-item__t"><b>Joelheira Cureknee</b><span id="rs-pacote"></span><ul id="rs-itens" class="ck-itens"></ul></div><b class="ck-item__p" id="rs-preco"></b></div>
+        <dl class="ck-totais">
+          <div><dt>Subtotal</dt><dd id="rs-sub"></dd></div>
+          <div id="rs-desc-l" hidden><dt>Desconto</dt><dd id="rs-desc" class="ck-verde"></dd></div>
+          <div><dt>Frete</dt><dd id="rs-frete">Informe o CEP</dd></div>
+          <div id="rs-juros-l" hidden><dt>Juros do parcelamento</dt><dd id="rs-juros"></dd></div>
+          <div class="ck-total"><dt>Total</dt><dd id="rs-total"></dd></div>
+        </dl>
+        <p class="ck-parc" id="rs-parc"></p>
+      </section>
+
+      <div class="ck-erro-geral" id="ck-erro-geral" role="alert" hidden></div>
+      <button type="submit" class="ck-btn ck-btn--pagar" id="ck-pagar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="ck-pagar-txt">COMPRAR AGORA</span><span class="ck-giro" aria-hidden="true" hidden></span></button>
+      <div class="ck-aceitamos"><small>Formas de pagamento</small><div id="ck-aceitamos" class="ck-bandeiras" aria-hidden="true"></div></div>
+      <ul class="ck-selos">
+        <li><span class="ck-selo-i"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Compra segura</b><small>Seus dados protegidos</small></li>
+        <li><span class="ck-selo-i"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><b>Site com SSL</b><small>Conexão criptografada</small></li>
+        <li><span class="ck-selo-i"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Satisfação garantida</b><small>90 dias de garantia</small></li>
+      </ul>
+      <div class="ck-aceitamos"><small>Formas de pagamento</small><div id="ck-aceitamos" class="ck-bandeiras" aria-hidden="true"></div></div>
+      <p class="ck-appmax"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Pagamento processado com segurança pela <b>Appmax</b></p>
+      <p class="ck-lgpd">Ao finalizar, você concorda com os <a href="/termos-de-uso/" target="_blank" rel="noopener">Termos de uso</a> e a <a href="/politica-de-privacidade/" target="_blank" rel="noopener">Política de privacidade</a>.</p>
+    </form>
+  </div>
+
+  <div id="ck-final" class="ck-card ck-finalbox" hidden aria-live="polite"></div>
+</main>
+
+<footer class="ck-footer"><div class="ck-col-wrap">
+  <nav aria-label="Políticas"><a href="/politica-de-envio/">Envio</a><a href="/trocas-e-devolucoes/">Trocas e devoluções</a><a href="/politica-de-privacidade/">Privacidade</a><a href="/termos-de-uso/">Termos</a><a href="/fale-conosco/">Fale conosco</a></nav>
+  <p>© <span id="ano">2026</span> CureFlex · hello@usemoveflex.com</p>
+</div></footer>
+
+<script src="/config.js?v=20261108c"></script>
+<script src="/checkout-config.js?v=20261108c"></script>
+<script src="/tracking.js?v=20261125b"></script>
+<script src="/checkout.js?v=20261125a"></script>
+</body></html>
