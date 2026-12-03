@@ -6,7 +6,7 @@
   if(menu&&toggle){toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';menu.hidden=open;toggle.setAttribute('aria-expanded',String(!open));toggle.setAttribute('aria-label',open?'Abrir menu':'Fechar menu');});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});}
   if($('#year'))$('#year').textContent=String(new Date().getFullYear());
   function buildContactURL(data){
-    const subject='[MoveFlex] '+String(data.assunto||'Atendimento')+(data.pedido?' · Pedido '+String(data.pedido).trim():'');
+    const subject='[CureFlex] '+String(data.assunto||'Atendimento')+(data.pedido?' · Pedido '+String(data.pedido).trim():'');
     const body='Nome: '+String(data.nome||'').trim()+'\nE-mail para resposta: '+String(data.email||'').trim()+'\nPedido: '+(String(data.pedido||'').trim()||'Não informado')+'\n\n'+String(data.mensagem||'').trim();
     return 'mailto:hello@usemoveflex.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   }
