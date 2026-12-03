@@ -68,10 +68,6 @@
   function pedidoRastreio(centavos) { const m = {}; E.units.forEach((u) => { const k = skuUnidade(u); m[k] = (m[k] || 0) + 1; }); return { value: Math.round(centavos) / 100, currency: 'BRL', items: Object.keys(m).map((id) => ({ id, quantity: m[id] })) }; }
   function rastrear(fn) { try { if (window.MoveFlexPixel) fn(window.MoveFlexPixel); } catch (e) { /* ok */ } }
   function plano(n, base) {
-    if (E.gw === 'appmax') {   // na Appmax os juros vêm da API deles (o servidor devolve a lista pronta)
-      const o = E.opcoesBase === base ? E.opcoes.find((x) => x.n === n) : null;
-      return o ? { n, parcela: o.parcela, total: o.total, juros: o.juros } : { n, parcela: Math.ceil(base / n), total: base, juros: 0 };
-    }
     const T = E.taxas;
     if (n <= T.semJurosAte || !T.taxas[n]) return { n, parcela: Math.ceil(base / n), total: base, juros: 0 };
     const total = Math.ceil(base * (1 - T.mdr / 100) / (1 - T.taxas[n] / 100)), parcela = Math.ceil(total / n);
