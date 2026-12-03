@@ -396,7 +396,7 @@
       <div class="ck-bgrid" role="radiogroup" aria-label="Seu banco">${top.map((b, i) => `<button type="button" role="radio" class="ck-btile${i === 0 ? ' on' : ''}" data-id="${b[0]}" aria-checked="${i === 0}">${logoBanco(b, 'ck-btile__logo')}<span>${esc(b[1])}</span></button>`).join('')}</div>
       <label class="ck-boutros"><span>Outro banco</span><select id="ck-boutros" aria-label="Outro banco"><option value="">Selecione…</option>${resto.map((b) => `<option value="${b[0]}">${esc(b[1])}</option>`).join('')}</select></label>
       <div id="ck-bpassos" class="ck-bpassos" aria-live="polite">${passosHtml(top[0][0], total)}</div>
-      <p class="ck-como__aviso"><b>É normal aparecer “APPMAX” como recebedor.</b> A Appmax é a processadora de pagamentos que recebe o Pix da MoveFlex com segurança. Confira se o valor é <b>${esc(brl(total))}</b> antes de confirmar.</p>
+      <p class="ck-como__aviso"><b>É normal aparecer “APPMAX” como recebedor.</b> A Appmax é a processadora de pagamentos que recebe o Pix da CureFlex com segurança. Confira se o valor é <b>${esc(brl(total))}</b> antes de confirmar.</p>
       <p class="ck-como__nota">Os nomes dos menus podem variar um pouco conforme a versão do aplicativo. Se não achar, procure por <b>“Pix Copia e Cola”</b> ou <b>“Pagar com código”</b>. Prefere o QR Code? Abra a câmera do banco em <b>Pix › Ler QR Code</b> e aponte para a imagem acima.</p></div></details>`;
   }
   function ligarComoPagar() {
