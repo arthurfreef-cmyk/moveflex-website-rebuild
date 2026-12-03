@@ -289,3 +289,8 @@ body.ck{margin:0;background:var(--light);color:var(--navy);font-family:var(--fon
 .ck-aceitamos{margin-top:10px!important}
 .ck-selos{margin-top:20px!important}
 @media(max-width:480px){.ck-secure{display:none}.ck-header__in{min-height:68px}.ck-brand img{height:34px}}
+
+/* Checkout somente Pix */
+.ck-metodos .ck-metodo input[value="cartao"],
+.ck-metodos .ck-metodo:has(input[value="cartao"]),
+#ck-cartao,#ck-bandeiras{display:none!important}
