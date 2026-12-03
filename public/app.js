@@ -73,7 +73,7 @@
     dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
   });
   $('#edit-order').addEventListener('click',()=>{$('#order-dialog').close();$('#tamanhos').scrollIntoView({behavior:'smooth',block:'start'});$('#tamanhos').focus({preventScroll:true});});
-  // Carrinho: guarda o pacote e o tamanho/lado de cada unidade; o checkout (/checkout/) lê daqui.
+  // Carrinho temporário: guarda a seleção localmente enquanto o checkout integrado à página é preparado.
   function saveCart(lines){
     const units=[];const size=sizes[choices[0].size].label;
     lines.forEach(line=>{for(let i=0;i<line.quantity;i++)units.push({tamanho:size,lado:line.side});});
@@ -96,14 +96,11 @@
     const items=$('#order-items');items.replaceChildren();
     const grouped=[];cart.units.forEach(u=>{const g=grouped.find(x=>x.tamanho===u.tamanho&&x.lado===u.lado);if(g)g.quantity++;else grouped.push({tamanho:u.tamanho,lado:u.lado,quantity:1});});
     grouped.forEach(g=>{const row=make('tr');row.append(make('td','',g.quantity+' '+(g.quantity===1?'unidade':'unidades')),make('td','',g.tamanho),make('td','',g.lado==='Left'?'Esquerdo':'Direito'));items.append(row);});
-    const checkout=new URL(config.checkoutUrl,window.location.origin);
-    if(config.checkoutMode==='product'){
-      const si=Math.max(0,sizes.findIndex(z=>z.label===cart.units[0].tamanho));
-      checkout.searchParams.set('variant',String(variantIds[si][cart.units[0].lado==='Left'?0:1]));
-      $('#checkout-description').textContent='Tudo certo com os itens acima? Continue para concluir sua compra.';
-      $('#checkout-button-label').textContent='Continuar para compra';
-    }else{$('#checkout-description').textContent='Tudo certo? Na próxima etapa você confere o carrinho, informa a entrega e escolhe como pagar (Pix ou cartão).';$('#checkout-button-label').textContent='Ir para o pagamento';}
-    $('#checkout-link').href=checkout.toString();
+    $('#checkout-description').textContent='Sua seleção foi salva nesta página. A finalização da compra será disponibilizada aqui em breve.';
+    const checkoutLink=$('#checkout-link');
+    if(checkoutLink) checkoutLink.hidden=true;
+    const fine=$('.order-dialog .fine-print');
+    if(fine) fine.textContent='Nenhum pagamento será solicitado nesta etapa.';
   }
   function openOrderDialog(){const d=$('#order-dialog');if(!d.open)openDialog(d);}
   // Usado pelo ícone do carrinho (header.js): reabre o pop-up com o carrinho do aparelho; carrinho vazio leva à escolha de tamanho.
@@ -112,16 +109,7 @@
     if(!cart){const t=$('#tamanhos');t.scrollIntoView({behavior:'smooth',block:'start'});t.focus({preventScroll:true});return;}
     renderOrder(cart);openOrderDialog();
   };
-  // Ir para o pagamento: o carrinho do site é esvaziado; o checkout fica com a própria cópia (válida por 3 h).
-  // Se a pessoa voltar à loja, escolhe e adiciona de novo. Se não der para guardar a cópia, o carrinho do site fica como estava.
-  $('#checkout-link').addEventListener('click',()=>{
-    try{
-      const raw=localStorage.getItem('moveflex_cart');if(!raw)return;
-      const c=JSON.parse(raw);
-      localStorage.setItem('moveflex_ck_cart',JSON.stringify({pkg:c.pkg,units:c.units,t:Date.now()}));
-      if(localStorage.getItem('moveflex_ck_cart')){localStorage.removeItem('moveflex_cart');window.dispatchEvent(new Event('mf-carrinho'));}
-    }catch(e){/* sem armazenamento: o checkout lê o carrinho do site como antes */}
-  });
+  // Não há redirecionamento para o checkout antigo. A seleção permanece salva no carrinho local.
   let currentTrackingOrder=null;
   $('#purchase-form').addEventListener('submit',e=>{
     e.preventDefault();
