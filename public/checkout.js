@@ -498,12 +498,9 @@
     mascara('f-cpf', maskCpf); mascara('f-celular', maskTel); mascara('f-cep', maskCep); desenharAceitamos();
     $('#f-bairro').addEventListener('input', () => { if ($('#f-bairro').value.length > 40) $('#f-bairro').value = $('#f-bairro').value.slice(0, 40); });
     $('#f-uf').addEventListener('input', () => { $('#f-uf').value = $('#f-uf').value.toUpperCase().replace(/[^A-Z]/g, ''); });
-    $('#f-cvv').addEventListener('input', () => { $('#f-cvv').value = dig($('#f-cvv').value).slice(0, 4); });
     Object.keys(REGRAS).forEach((id) => { const el = $('#' + id); if (!el) return; el.addEventListener('blur', () => { if (el.value) valida(id, true); }); el.addEventListener('input', () => { if (el.classList.contains('inv')) valida(id, true); salvarForm(); }); });
     $('#f-cep').addEventListener('input', () => { if (dig($('#f-cep').value).length === 8) buscarCep(); else { CAMPOS_CEP.forEach((i) => destravar(i, true)); $('#st-cep').textContent = ''; E.frete = null; $('#ck-frete').innerHTML = '<p class="ck-dica">Informe o CEP para ver o prazo de entrega.</p>'; recalcular(); } });
     $('input[name=metodo]').forEach((i) => i.addEventListener('change', () => escolherMetodo('pix')));
-    $('#f-mesmo-cpf').addEventListener('change', () => { $('#w-cpf-titular').hidden = $('#f-mesmo-cpf').checked; });
-    $('#f-parcelas').addEventListener('change', () => { notaJuros(); recalcular(); });
     $('#ck-cupom-ok').addEventListener('click', aplicarCupom);
     $('#f-cupom').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupom(); } });
     $('#ck-form').addEventListener('submit', enviar);
