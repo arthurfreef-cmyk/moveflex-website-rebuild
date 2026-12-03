@@ -83,18 +83,18 @@
     
     const base = baseSemJuros(), sel = $('#f-parcelas'), atual = sel.value;
     let opts = [];
-    if (E.gw === 'appmax') opts = E.opcoesBase === base && E.opcoes.length ? E.opcoes.map((o) => ({ n: o.n, parcela: o.parcela, total: o.total, juros: o.juros })) : [plano(1, base)];
+
     else for (let n = 1; n <= E.taxas.maxParcelas; n++) { const p = plano(n, base); if (n > 1 && p.parcela < E.taxas.parcelaMinima) break; opts.push(p); }
     sel.innerHTML = opts.map((p) => `<option value="${p.n}">${p.n}× de ${brl(p.parcela)}${p.juros ? ' (total ' + brl(p.total) + ')' : ' sem juros'}</option>`).join('');
     if (atual && opts.some((p) => String(p.n) === atual)) sel.value = atual;
-    const maxN = Math.max(opts.length > 1 ? opts[opts.length - 1].n : 1, E.gw === 'appmax' ? E.taxas.maxParcelas : 1); $('#ck-cartao-sub').textContent = maxN > 1 ? 'Parcele em até ' + maxN + 'x' : 'À vista';
+    const maxN = Math.max(opts.length > 1 ? opts[opts.length - 1].n : 1, 1); $('#ck-cartao-sub').textContent = maxN > 1 ? 'Parcele em até ' + maxN + 'x' : 'À vista';
     notaJuros();
   }
   function notaJuros() { return; /* Somente Pix está disponível no checkout. */
      const p = plano(parcelaEscolhida(), baseSemJuros()); $('#ck-nota-juros').textContent = p.juros ? 'Parcelamento com juros de ' + brl(p.juros) + ' no total.' : ''; }
   async function carregarParcelas() { return; /* Somente Pix está disponível no checkout. */
     
-    const base = baseSemJuros(); if (E.gw !== 'appmax' || E.metodo !== 'cartao' || E.opcoesBase === base || E.pedindoBase === base || !E.frete) return;
+    const base = baseSemJuros(); return;
     E.pedindoBase = base;
     try { const r = await api('POST', '/parcelas', { pacote: E.pkg, cupom: E.cupom ? E.cupom.codigo : null }, 15000); if (r.base === baseSemJuros()) { E.opcoes = r.opcoes; E.opcoesBase = r.base; } }
     catch (e) { /* segue com 1x */ }
@@ -350,7 +350,7 @@
     const p1 = `<div class="ph-app ph-claro"><div class="ph-cx"><small>Pix copia e cola</small><code>00020101021226850014br.gov.bcb.pix2563qrcode…</code><span class="ph-btn">Copiar${dedo}</span></div></div>`;
     const p2 = `<div class="ph-app"><div class="ph-topo">${esc(b[1])}</div><div class="ph-grade"><span>Cartões</span><span class="ph-sel">Pix${dedo}</span><span>Extrato</span><span>Pagar</span></div></div>`;
     const p3 = `<div class="ph-app"><div class="ph-topo">Pix</div><div class="ph-lista"><span>Ler QR Code</span><span class="ph-sel">${esc(b[6])}${dedo}</span><span>Transferir</span></div></div>`;
-    const p4 = `<div class="ph-app ph-claro"><div class="ph-topo ph-t2">Confirmar Pix</div><div class="ph-conf"><small>Recebedor</small><b>APPMAX</b><small>Valor</small><b>${esc(brl(total))}</b><span class="ph-btn">Pagar${dedo}</span></div></div>`;
+    const p4 = `<div class="ph-app ph-claro"><div class="ph-topo ph-t2">Confirmar Pix</div><div class="ph-conf"><small>Recebedor</small><b>Recebedor Pix</b><small>Valor</small><b>${esc(brl(total))}</b><span class="ph-btn">Pagar${dedo}</span></div></div>`;
     const cam = id === 'outro' ? 'No app do seu banco, abra <b>Pix</b>' : `Abra o app do <b>${esc(b[1])}</b> e entre em <b>Pix</b>`;
     return `<div class="ck-bpasso-t">${logoBanco(b, 'ck-bpasso-logo')}<div><b>Pagando pelo ${esc(b[1])}</b><small>${esc(b[7])}</small></div></div>
       <div class="ph-trilho" style="--bk:${b[2]};--bkt:${b[3]};--bks:${b[4]}">${tel(1, 'Toque em <b>Copiar</b> o código acima', p1)}${tel(2, cam, p2)}${tel(3, `Escolha <b>${esc(b[6])}</b> e cole o código`, p3)}${tel(4, 'Confira o valor e confirme o pagamento', p4)}</div>`;
@@ -363,7 +363,7 @@
       <div class="ck-bgrid" role="radiogroup" aria-label="Seu banco">${top.map((b, i) => `<button type="button" role="radio" class="ck-btile${i === 0 ? ' on' : ''}" data-id="${b[0]}" aria-checked="${i === 0}">${logoBanco(b, 'ck-btile__logo')}<span>${esc(b[1])}</span></button>`).join('')}</div>
       <label class="ck-boutros"><span>Outro banco</span><select id="ck-boutros" aria-label="Outro banco"><option value="">Selecione…</option>${resto.map((b) => `<option value="${b[0]}">${esc(b[1])}</option>`).join('')}</select></label>
       <div id="ck-bpassos" class="ck-bpassos" aria-live="polite">${passosHtml(top[0][0], total)}</div>
-      <p class="ck-como__aviso"><b>É normal aparecer “APPMAX” como recebedor.</b> A Appmax é a processadora de pagamentos que recebe o Pix da CureFlex com segurança. Confira se o valor é <b>${esc(brl(total))}</b> antes de confirmar.</p>
+      <p class="ck-como__aviso"><b>Confira o nome do recebedor exibido pelo seu banco antes de confirmar o pagamento. Confira se o valor é <b>${esc(brl(total))}</b> antes de confirmar.</p>
       <p class="ck-como__nota">Os nomes dos menus podem variar um pouco conforme a versão do aplicativo. Se não achar, procure por <b>“Pix Copia e Cola”</b> ou <b>“Pagar com código”</b>. Prefere o QR Code? Abra a câmera do banco em <b>Pix › Ler QR Code</b> e aponte para a imagem acima.</p></div></details>`;
   }
   function ligarComoPagar() {
