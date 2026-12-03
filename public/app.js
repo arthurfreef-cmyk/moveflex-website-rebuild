@@ -31,7 +31,9 @@
   function orderLines(){
     const quantity=selectedPackage.quantity;
     if(quantity===1)return [{side:choices[0].side,quantity:1}];
-    if(kitSide==='Both')return [{side:'Left',quantity:quantity/2},{side:'Right',quantity:quantity/2}];
+    if(quantity===2 && kitSide==='Both')return [{side:'Left',quantity:1},{side:'Right',quantity:1}];
+    if(quantity===3 && kitSide==='Both')return [{side:'Left',quantity:2},{side:'Right',quantity:1}];
+    if(quantity===3 && kitSide==='BothReverse')return [{side:'Left',quantity:1},{side:'Right',quantity:2}];
     return [{side:kitSide,quantity}];
   }
   function renderSides(){
