@@ -25,7 +25,7 @@
 
   // ---------- entrar ----------
   function telaEntrar(aviso) {
-    document.title = 'Entrar | MoveFlex';
+    document.title = 'Entrar | CureFlex';
     const sec = el('section', 'cv'), box = el('div', 'cv-box'), form = el('form'); form.noValidate = true;
     const campo = (id, rotulo, attrs) => { const w = el('div', 'cv-campo'); w.append(el('label', '', rotulo, { for: id })); const i = el('input', 'cv-in'); i.id = id; Object.keys(attrs).forEach((k) => i.setAttribute(k, attrs[k])); w.append(i); return [w, i]; };
     const [wE, iE] = campo('c-email', 'E-mail', { type: 'email', inputmode: 'email', autocomplete: 'email', placeholder: 'seuemail@exemplo.com' });
@@ -89,7 +89,7 @@
     return caixa;
   }
   function telaPedidos(d) {
-    document.title = 'Meus pedidos | MoveFlex';
+    document.title = 'Meus pedidos | CureFlex';
     const sec = el('section', 'cp'), w = el('div', 'cp-w'), topo = el('div', 'cp-top'), t = el('div');
     t.append(el('h1', '', 'Meus pedidos'), el('small', '', d.email));
     const sair = el('button', 'cp-sair', 'Sair', { type: 'button' }); sair.addEventListener('click', () => { gravar(''); telaEntrar(); });
