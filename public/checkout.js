@@ -87,7 +87,8 @@
   }
   const parcelaEscolhida = () => (E.metodo === 'cartao' && $('#f-parcelas').value ? +$('#f-parcelas').value : 1);
   function totais() { const base = baseSemJuros(); const juros = E.metodo === 'cartao' ? plano(parcelaEscolhida(), base).juros : 0; return { sub: pacoteAtual().preco, desc: descontoCupom(), frete: E.frete ? E.frete.preco : null, juros, total: base + juros }; }
-  function desenharParcelas() {
+  function desenharParcelas() { return; /* Somente Pix está disponível no checkout. */
+    
     const base = baseSemJuros(), sel = $('#f-parcelas'), atual = sel.value;
     let opts = [];
     if (E.gw === 'appmax') opts = E.opcoesBase === base && E.opcoes.length ? E.opcoes.map((o) => ({ n: o.n, parcela: o.parcela, total: o.total, juros: o.juros })) : [plano(1, base)];
@@ -97,8 +98,10 @@
     const maxN = Math.max(opts.length > 1 ? opts[opts.length - 1].n : 1, E.gw === 'appmax' ? E.taxas.maxParcelas : 1); $('#ck-cartao-sub').textContent = maxN > 1 ? 'Parcele em até ' + maxN + 'x' : 'À vista';
     notaJuros();
   }
-  function notaJuros() { const p = plano(parcelaEscolhida(), baseSemJuros()); $('#ck-nota-juros').textContent = p.juros ? 'Parcelamento com juros de ' + brl(p.juros) + ' no total.' : ''; }
-  async function carregarParcelas() {
+  function notaJuros() { return; /* Somente Pix está disponível no checkout. */
+     const p = plano(parcelaEscolhida(), baseSemJuros()); $('#ck-nota-juros').textContent = p.juros ? 'Parcelamento com juros de ' + brl(p.juros) + ' no total.' : ''; }
+  async function carregarParcelas() { return; /* Somente Pix está disponível no checkout. */
+    
     const base = baseSemJuros(); if (E.gw !== 'appmax' || E.metodo !== 'cartao' || E.opcoesBase === base || E.pedindoBase === base || !E.frete) return;
     E.pedindoBase = base;
     try { const r = await api('POST', '/parcelas', { pacote: E.pkg, cupom: E.cupom ? E.cupom.codigo : null }, 15000); if (r.base === baseSemJuros()) { E.opcoes = r.opcoes; E.opcoesBase = r.base; } }
@@ -154,7 +157,7 @@
     ['mastercard', /^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/, 'Mastercard']
   ];
   const marcaDe = (n) => { n = dig(n); for (const m of MARCAS) if (m[1].test(n)) return m; return null; };
-  function desenharAceitamos() { $('#ck-aceitamos').innerHTML = ['pix', 'visa', 'mastercard', 'elo', 'amex', 'diners'].map((k) => `<span class="ck-bd">${LOGOS[k]}</span>`).join(''); }
+  function desenharAceitamos() { $('#ck-aceitamos').innerHTML = `<span class="ck-bd">${LOGOS.pix}</span>`; }
   function desenharBandeiras() {
     $('#ck-bandeiras').innerHTML = ['visa', 'mastercard', 'elo', 'amex', 'diners'].map((k) => `<span class="ck-bd" data-b="${k}">${LOGOS[k]}</span>`).join('');
   }
@@ -186,8 +189,8 @@
   function secoes() { Object.keys(SECOES).forEach((k) => { const el = document.getElementById(k); if (el) el.classList.toggle('feito', SECOES[k].every((i) => $('#' + i).value.trim() && REGRAS[i] && !REGRAS[i]($('#' + i).value))); }); }
   function valida(id, mostrar) { const el = $('#' + id); const m = REGRAS[id] ? REGRAS[id](el.value) : ''; if (mostrar) erro(id, m); return !m; }
   function validaTudo() {
-    if (!E.metodo) { erroGeral('Escolha como pagar: cartão de crédito ou Pix.'); const g = $('.ck-metodos'); g.scrollIntoView({ behavior: 'smooth', block: 'center' }); const r = g.querySelector('input'); if (r) r.focus({ preventScroll: true }); return false; }
-    const ids = idsBase.concat(E.metodo === 'cartao' ? idsCartao() : []); let primeiro = null;
+    if (E.metodo !== 'pix') { erroGeral('Selecione Pix para continuar.'); const g = $('.ck-metodos'); g.scrollIntoView({ behavior: 'smooth', block: 'center' }); const r = g.querySelector('input'); if (r) r.focus({ preventScroll: true }); return false; }
+    const ids = idsBase; let primeiro = null;
     ids.forEach((id) => { if (!valida(id, true) && !primeiro) primeiro = id; });
     if (!primeiro && !E.frete) { erroGeral('Informe o CEP para calcular a entrega.'); primeiro = 'f-cep'; }
     if (primeiro) { $('#' + primeiro).scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#' + primeiro).focus({ preventScroll: true }); return false; }
@@ -241,7 +244,7 @@
 
   // ---------- pagamento ----------
   function escolherMetodo(m) {
-    E.metodo = m; $('#ck-cartao').hidden = m !== 'cartao'; $('#ck-pix-info').hidden = m !== 'pix'; erroGeral(''); recalcular();
+    E.metodo = 'pix'; $('#ck-pix-info').hidden = false; erroGeral(''); recalcular();
   }
   let sdk = null;
   function carregarSdk() {
@@ -331,11 +334,7 @@
     }
     const corpo = montarPedido();
     try {
-      if (E.metodo === 'cartao') {
-        const cpfT = $('#f-mesmo-cpf').checked ? $('#f-cpf').value : $('#f-cpf-titular').value, tit = $('#f-titular').value.trim(), v = $('#f-validade').value;
-        const tk = await tokenizar({ numero: $('#f-cartao').value, titular: tit, cpf: cpfT, mes: v.slice(0, 2), ano: v.slice(3, 5), cvv: $('#f-cvv').value }, corpo.parcelas);
-        corpo.cartao = { token: tk.token, brand: tk.brand, bin: tk.bin, titular: tit, cpfTitular: dig(cpfT) };
-      }
+      
       const r = await api('POST', '/pedidos', corpo, 45000);
       E.enviando = false; carregando(false); E.idem = null;
       E.pedido = r;
@@ -496,13 +495,13 @@
   function ligar() {
     $('#ck-ir-entrega').addEventListener('click', () => irParaEtapa(2));
     const mascara = (id, fn) => $('#' + id).addEventListener('input', () => { const el = $('#' + id), v = fn(el.value); if (v !== el.value) el.value = v; });
-    mascara('f-cpf', maskCpf); mascara('f-cpf-titular', maskCpf); mascara('f-celular', maskTel); mascara('f-cep', maskCep); mascara('f-validade', maskVal); mascara('f-cartao', maskCartao); $('#f-cartao').addEventListener('input', mostrarMarca); desenharBandeiras(); desenharAceitamos();
+    mascara('f-cpf', maskCpf); mascara('f-celular', maskTel); mascara('f-cep', maskCep); desenharAceitamos();
     $('#f-bairro').addEventListener('input', () => { if ($('#f-bairro').value.length > 40) $('#f-bairro').value = $('#f-bairro').value.slice(0, 40); });
     $('#f-uf').addEventListener('input', () => { $('#f-uf').value = $('#f-uf').value.toUpperCase().replace(/[^A-Z]/g, ''); });
     $('#f-cvv').addEventListener('input', () => { $('#f-cvv').value = dig($('#f-cvv').value).slice(0, 4); });
     Object.keys(REGRAS).forEach((id) => { const el = $('#' + id); if (!el) return; el.addEventListener('blur', () => { if (el.value) valida(id, true); }); el.addEventListener('input', () => { if (el.classList.contains('inv')) valida(id, true); salvarForm(); }); });
     $('#f-cep').addEventListener('input', () => { if (dig($('#f-cep').value).length === 8) buscarCep(); else { CAMPOS_CEP.forEach((i) => destravar(i, true)); $('#st-cep').textContent = ''; E.frete = null; $('#ck-frete').innerHTML = '<p class="ck-dica">Informe o CEP para ver o prazo de entrega.</p>'; recalcular(); } });
-    $$('input[name=metodo]').forEach((i) => i.addEventListener('change', () => escolherMetodo(i.value)));
+    $('input[name=metodo]').forEach((i) => i.addEventListener('change', () => escolherMetodo('pix')));
     $('#f-mesmo-cpf').addEventListener('change', () => { $('#w-cpf-titular').hidden = $('#f-mesmo-cpf').checked; });
     $('#f-parcelas').addEventListener('change', () => { notaJuros(); recalcular(); });
     $('#ck-cupom-ok').addEventListener('click', aplicarCupom);
@@ -536,8 +535,8 @@
     const rec = await recuperarLink();
     if (!lerCarrinho()) { $('#ck-conteudo').hidden = true; $('#ck-vazio').hidden = false; return; }
     rastrear((P) => P.initiateCheckout(pedidoRastreio(pacoteAtual().preco)));
-    ligar(); restaurarForm(); irParaEtapa(1); { const marcado = document.querySelector('input[name=metodo]:checked'); if (marcado) escolherMetodo(marcado.value); } Object.keys(REGRAS).forEach((i) => { const el = $('#' + i); if (el && el.value) erro(i, REGRAS[i](el.value)); }); desenharCarrinho(); recalcular();   // o navegador pode restaurar a escolha ao recarregar
-    api('GET', '/taxas', null, 8000).then((t) => { E.taxas = Object.assign(E.taxas, t); if (t.gateway === 'appmax') { E.gw = 'appmax'; iniciarAppmax(t); } recalcular(); }).catch(() => { const el = $('#ck-erro-geral'); el.hidden = false; el.textContent = 'O pagamento online está temporariamente indisponível. Seu carrinho fica salvo: tente de novo em alguns minutos ou fale com a gente em hello@usemoveflex.com.'; $('#ck-pagar').disabled = true; });
+    ligar(); restaurarForm(); irParaEtapa(1); E.metodo = 'pix'; escolherMetodo('pix'); Object.keys(REGRAS).forEach((i) => { const el = $('#' + i); if (el && el.value) erro(i, REGRAS[i](el.value)); }); desenharCarrinho(); recalcular();   // o navegador pode restaurar a escolha ao recarregar
+    api('GET', '/taxas', null, 8000).then((t) => { E.taxas = Object.assign(E.taxas, t); if (t.gateway === 'appmax') { E.gw = 'appmax'; } recalcular(); }).catch(() => { const el = $('#ck-erro-geral'); el.hidden = false; el.textContent = 'O pagamento online está temporariamente indisponível. Seu carrinho fica salvo: tente de novo em alguns minutos ou fale com a gente em hello@usemoveflex.com.'; $('#ck-pagar').disabled = true; });
     if (dig($('#f-cep').value).length === 8) buscarCep();
     if (rec) aplicarCupomDoLink(rec);
   }
