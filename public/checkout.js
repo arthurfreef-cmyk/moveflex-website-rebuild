@@ -14,7 +14,10 @@
   const pacotes = CFG.packages.map((p) => ({ id: p.id, qtd: p.quantity, titulo: p.title, sub: p.subtitle, preco: Math.round(p.price * 100), comparar: Math.round(p.comparePrice * 100), badge: p.badge }));
   const E = { pkg: null, units: [], metodo: 'pix', frete: null, cupom: null, taxas: { mdr: 0, taxas: {}, maxParcelas: 1, parcelaMinima: 500, semJurosAte: 1 }, enviando: false, idem: null, poll: [], tick: [], gw: null, opcoes: [], opcoesBase: null, pedindoBase: null, ip: null, tokPend: null };
 
-  // Integrações externas removidas. Nenhuma chamada de rede para pedidos, frete, CEP, cupons ou pagamentos.\n  async function api() { throw new Error('Integração externa desativada.'); }\n\n  // ---------- carrinho ----------
+  // Integrações externas removidas. Nenhuma chamada de rede para pedidos, frete, CEP, cupons ou pagamentos.
+  async function api() { throw new Error('Integração externa desativada.'); }
+
+  // ---------- carrinho ----------
   const pacoteAtual = () => pacotes.find((p) => p.id === E.pkg);
   function ladosPadrao(qtd, primeiro) {
     if (qtd === 1) return [primeiro || 'Left'];
@@ -204,7 +207,10 @@
     const cep = dig($('#f-cep').value); if (cep.length !== 8) return;
     if (E.cepAtual && E.cepAtual !== cep) CAMPOS_CEP.forEach((i) => { destravar(i, false); $('#' + i).value = ''; });   // outro CEP: o endereço anterior não vale mais
     E.cepAtual = cep;
-    const st = $('#st-cep'); st.className = 'ck-status'; st.textContent = 'Preencha o endereço manualmente; a consulta automática de CEP foi desativada.';\n    return;\n    try {\n      const d = await api('GET', '/cep/' + cep, null, 9000);
+    const st = $('#st-cep'); st.className = 'ck-status'; st.textContent = 'Preencha o endereço manualmente; a consulta automática de CEP foi desativada.';
+    return;
+    try {
+      const d = await api('GET', '/cep/' + cep, null, 9000);
       const bairro = (d.bairro || '').slice(0, 40).trim();   // bairro com mais de 40 caracteres: só o que passa de 40 é cortado
       travar('f-rua', d.rua || ''); travar('f-bairro', bairro); travar('f-cidade', d.cidade || ''); travar('f-uf', (d.uf || '').toUpperCase());
       const faltou = CAMPOS_CEP.filter((i) => !$('#' + i).readOnly);
@@ -217,7 +223,8 @@
     }
     cotarFrete();
   }
-  async function cotarFrete() { E.frete = { id: 'manual', preco: 0, nome: 'Frete a definir', prazo: null }; $('#ck-frete').innerHTML = '<p class="ck-dica">Frete será definido quando a nova integração estiver configurada.</p>'; recalcular(); return;\n    const cep = dig($('#f-cep').value); if (cep.length !== 8) return;
+  async function cotarFrete() { E.frete = { id: 'manual', preco: 0, nome: 'Frete a definir', prazo: null }; $('#ck-frete').innerHTML = '<p class="ck-dica">Frete será definido quando a nova integração estiver configurada.</p>'; recalcular(); return;
+    const cep = dig($('#f-cep').value); if (cep.length !== 8) return;
     const box = $('#ck-frete'); box.innerHTML = '<p class="ck-dica">Calculando a entrega...</p>';
     try {
       const r = await api('POST', '/frete', { cep });
@@ -232,49 +239,7 @@
   function escolherMetodo(m) {
     E.metodo = 'pix'; $('#ck-pix-info').hidden = false; erroGeral(''); recalcular();
   }
-  let sdk = null;
-  function carregarSdk() {
-    if (sdk) return sdk;
-    sdk = new Promise((ok, no) => { if (typeof window.getTokenCard === 'function') return ok(); const s = document.createElement('script'); s.src = CK.sdkUrl; s.onload = ok; s.onerror = () => no(new Error('Não foi possível carregar o pagamento seguro. Verifique a conexão e tente de novo.')); document.head.appendChild(s); });
-    return sdk;
-  }
-  function tokenizarAppmax(d) {
-    return new Promise((ok, no) => {
-      if (!window.AppmaxScripts) return no(new Error('Não foi possível carregar o pagamento seguro. Atualize a página e tente de novo.'));
-      E.tokPend = { ok, no };
-      const f = $('#am-pay'); f.querySelector('[name=card-number]').value = dig(d.numero); f.querySelector('[name=card-holder-name]').value = d.titular;
-      f.querySelector('[name=exp-month]').value = d.mes; f.querySelector('[name=exp-year]').value = d.ano; f.querySelector('[name=cvv]').value = d.cvv;
-      setTimeout(() => { if (E.tokPend) { E.tokPend = null; no(new Error('Não foi possível validar o cartão agora. Tente de novo ou pague com Pix.')); } }, 20000);
-      if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-    }).finally(() => { const f = $('#am-pay'); f.reset(); });   // não deixa dado de cartão parado no DOM
-  }
-  function iniciarAppmax(t) {
-    if (local && q) return;   // teste local contra o simulador: sem script real
-    document.body.insertAdjacentHTML('beforeend', '<form data-appmax-customer hidden></form><form id="am-pay" data-appmax-checkout method="POST" hidden autocomplete="off"><input name="card-number"><input name="card-holder-name"><input name="exp-month"><input name="exp-year"><input name="cvv"></form>');
-    const s = document.createElement('script'); s.src = t.script; s.async = true;
-    s.onload = () => {
-      try {
-        window.AppmaxScripts.init({
-          externalId: t.externalId,
-          onIp: (r) => { E.ip = r && r.ip ? r.ip : E.ip; },
-          onTokenize: (r) => { if (E.tokPend) { const p = E.tokPend; E.tokPend = null; p.ok({ token: r && r.token ? r.token : r }); } },
-          onError: (err) => { if (err && err.stage === 'tokenize' && E.tokPend) { const p = E.tokPend; E.tokPend = null; p.no(new Error(err.status === 422 ? 'Confira os dados do cartão.' : 'Não foi possível validar o cartão agora. Tente de novo ou pague com Pix.')); } }
-        });
-        setTimeout(() => $('#am-pay').addEventListener('submit', (e) => e.preventDefault()), 0);   // o token chega por callback; o form nunca navega
-      } catch (e) { /* sem script: o servidor usa o IP da conexão e o cartão avisa o erro */ }
-    };
-    document.head.appendChild(s);
-  }
-  function tokenizar(d, parcelas) {
-    if (E.gw === 'appmax' && !(local && q)) return tokenizarAppmax(d);
-    if (local && q) {   // teste local contra o simulador: nada de cartão real
-      const n = dig(d.numero); return Promise.resolve({ token: (/1881$/.test(n) ? 'tok_declinado_' : /0002$/.test(n) ? 'tok_3ds_' : 'tok_ok_') + n.slice(-4) + '12345', brand: 'visa', bin: n.slice(0, 6) + '******' + n.slice(-4) });
-    }
-    return carregarSdk().then(() => new Promise((ok, no) => {
-      window.getTokenCard(CK.publicKey, { name: d.titular, document: dig(d.cpf), customer_id: '', number: dig(d.numero), cvv: d.cvv, month: d.mes, year: d.ano }, parcelas, (r) => { if (r && r.token) ok({ token: r.token, brand: r.brand, bin: r.bin }); else no(new Error((r && r.msgError) || 'Não foi possível validar o cartão.')); });
-    }));
-  }
-  const cookie = (n) => { const m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
+  // Tokenização e SDKs de pagamento removidos.\n  const cookie = (n) => { const m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
   function atribuicao() {   // última origem (utm_*) + primeira origem (p_utm_*), válidas por 30 dias
     const ler = (k) => { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); return o && o.d && Date.now() - (o.t || 0) < 2592e6 ? o : null; } catch (e) { return null; } };
     const u = ler('mf_atr'), p = ler('mf_atr1'), r = Object.assign({}, u ? u.d : {});
@@ -284,7 +249,8 @@
   }
   // ---------- cliente que se forma enquanto digita (e-mail primeiro; depois nome, celular, CPF, endereço) ----------
   let capSig = '', capTimer = null;
-  function capturar() { return;\n
+  function capturar() { return;
+
     clearTimeout(capTimer);
     capTimer = setTimeout(() => {
       try {
@@ -310,7 +276,9 @@
   }
   function erroGeral(msg) { const el = $('#ck-erro-geral'); el.textContent = msg || ''; el.hidden = !msg; if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   function carregando(on) { const b = $('#ck-pagar'); b.disabled = on; b.querySelector('.ck-giro').hidden = !on; $('#ck-pagar-txt').textContent = on ? 'Processando...' : $('#ck-pagar-txt').textContent; if (!on) recalcular(); }
-  async function enviar(ev) {\n    ev.preventDefault(); erroGeral('A finalização está temporariamente desativada. Nenhum dado será enviado e nenhum pagamento será processado.'); return;\n
+  async function enviar(ev) {
+    ev.preventDefault(); erroGeral('A finalização está temporariamente desativada. Nenhum dado será enviado e nenhum pagamento será processado.'); return;
+
     if (!validaTudo()) return;
     E.enviando = true; carregando(true);
     if (!E.idem) {   // tentativa nova de pagamento (o clique repetido da mesma tentativa não conta de novo)
@@ -493,7 +461,8 @@
     $('#ano').textContent = String(new Date().getFullYear());
   }
   // Link do e-mail (?r=): restaura o carrinho, preenche e-mail/nome e aplica o cupom que veio no e-mail
-  async function recuperarLink() { return null;\n
+  async function recuperarLink() { return null;
+
     const r = new URLSearchParams(location.search).get('r'); if (!r) return null;
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* ok */ }
     const faixa = $('#ck-recuperado');
