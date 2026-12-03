@@ -46,7 +46,21 @@
     return false;
   }
   function salvarCarrinho() { try { localStorage.setItem(CHAVE_CHECKOUT, JSON.stringify({ pkg: E.pkg, units: E.units, t: Date.now() })); } catch (e) { /* ok */ } }
-  function desenharCarrinho() { desenharResumo(); }
+  function desenharCarrinho() { desenharResumo(); desenharEtapaCarrinho(); }
+  function desenharEtapaCarrinho() {
+    const p = pacoteAtual();
+    $('#cart-pacote').textContent = p.titulo;
+    $('#cart-preco').textContent = brl(p.preco);
+    $('#cart-total').textContent = brl(p.preco);
+    $('#cart-itens').innerHTML = E.units.map((u) => '<li>1× Tam. ' + esc(u.tamanho) + ' · ' + LADOS[u.lado] + '</li>').join('');
+  }
+  function marcarEtapa(n) {
+    $('#ck-passos li').forEach((li, i) => { li.classList.toggle('atual', i + 1 === n); li.classList.toggle('feito', i + 1 < n); const sp = li.querySelector('span'); if (sp) sp.textContent = i + 1 < n ? '✓' : String(i + 1); });
+  }
+  function irParaEtapa(n) {
+    $('#ck-cart-step').hidden = n !== 1; $('#ck-conteudo').hidden = n !== 2; $('#ck-final').hidden = n !== 3; marcarEtapa(n);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
   function desenharResumo() {
     const p = pacoteAtual();
     $('#rs-pacote').textContent = p.titulo;
@@ -339,7 +353,7 @@
   }
 
   // ---------- telas finais ----------
-  function final(htmlTxt, tipo) { $('#ck-conteudo').hidden = true; const f = $('#ck-final'); f.hidden = false; f.className = tipo === 'conf' ? 'ck-conf' : 'ck-card ck-finalbox'; f.innerHTML = htmlTxt; window.scrollTo({ top: 0, behavior: 'smooth' }); f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
+  function final(htmlTxt, tipo) { $('#ck-cart-step').hidden = true; $('#ck-conteudo').hidden = true; const f = $('#ck-final'); f.hidden = false; f.className = tipo === 'conf' ? 'ck-conf' : 'ck-card ck-finalbox'; f.innerHTML = htmlTxt; marcarEtapa(tipo === 'conf' ? 3 : 2); window.scrollTo({ top: 0, behavior: 'smooth' }); f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
   function limpar() { E.poll.concat(E.tick).forEach(clearInterval); E.poll = []; E.tick = []; }
   function acompanhar(r, aoDecidir) {
     let n = 0; E.poll.forEach(clearInterval); E.poll = [];
@@ -351,7 +365,7 @@
       if (n > 200) E.poll.forEach(clearInterval);
     }, 3000));
   }
-  function voltarAoForm(msg) { $('#ck-final').hidden = true; $('#ck-conteudo').hidden = false; if (msg) erroGeral(msg); }
+  function voltarAoForm(msg) { $('#ck-final').hidden = true; irParaEtapa(2); if (msg) erroGeral(msg); }
   // ---------- explicativo: como pagar com Pix (escolha do banco + telas ilustradas em HTML/CSS) ----------
   // [id, nome, cor do app, cor do texto sobre a cor, cor de destaque legível, logo, passo 3 (como o app chama), caminho]
   const BANCOS = [
@@ -480,6 +494,7 @@
   function salvarForm() { try { const o = {}; idsBase.concat(['f-compl']).forEach((i) => (o[i] = $('#' + i).value)); sessionStorage.setItem(CHAVE_FORM, JSON.stringify(o)); } catch (e) { /* ok */ } }
   function restaurarForm() { try { const o = JSON.parse(sessionStorage.getItem(CHAVE_FORM) || 'null'); if (o) Object.keys(o).forEach((i) => { if ($('#' + i)) $('#' + i).value = o[i]; }); } catch (e) { /* ok */ } }
   function ligar() {
+    $('#ck-ir-entrega').addEventListener('click', () => irParaEtapa(2));
     const mascara = (id, fn) => $('#' + id).addEventListener('input', () => { const el = $('#' + id), v = fn(el.value); if (v !== el.value) el.value = v; });
     mascara('f-cpf', maskCpf); mascara('f-cpf-titular', maskCpf); mascara('f-celular', maskTel); mascara('f-cep', maskCep); mascara('f-validade', maskVal); mascara('f-cartao', maskCartao); $('#f-cartao').addEventListener('input', mostrarMarca); desenharBandeiras(); desenharAceitamos();
     $('#f-bairro').addEventListener('input', () => { if ($('#f-bairro').value.length > 40) $('#f-bairro').value = $('#f-bairro').value.slice(0, 40); });
@@ -521,7 +536,7 @@
     const rec = await recuperarLink();
     if (!lerCarrinho()) { $('#ck-conteudo').hidden = true; $('#ck-vazio').hidden = false; return; }
     rastrear((P) => P.initiateCheckout(pedidoRastreio(pacoteAtual().preco)));
-    ligar(); restaurarForm(); { const marcado = document.querySelector('input[name=metodo]:checked'); if (marcado) escolherMetodo(marcado.value); } Object.keys(REGRAS).forEach((i) => { const el = $('#' + i); if (el && el.value) erro(i, REGRAS[i](el.value)); }); desenharCarrinho(); recalcular();   // o navegador pode restaurar a escolha ao recarregar
+    ligar(); restaurarForm(); irParaEtapa(1); { const marcado = document.querySelector('input[name=metodo]:checked'); if (marcado) escolherMetodo(marcado.value); } Object.keys(REGRAS).forEach((i) => { const el = $('#' + i); if (el && el.value) erro(i, REGRAS[i](el.value)); }); desenharCarrinho(); recalcular();   // o navegador pode restaurar a escolha ao recarregar
     api('GET', '/taxas', null, 8000).then((t) => { E.taxas = Object.assign(E.taxas, t); if (t.gateway === 'appmax') { E.gw = 'appmax'; iniciarAppmax(t); } recalcular(); }).catch(() => { const el = $('#ck-erro-geral'); el.hidden = false; el.textContent = 'O pagamento online está temporariamente indisponível. Seu carrinho fica salvo: tente de novo em alguns minutos ou fale com a gente em hello@usemoveflex.com.'; $('#ck-pagar').disabled = true; });
     if (dig($('#f-cep').value).length === 8) buscarCep();
     if (rec) aplicarCupomDoLink(rec);
