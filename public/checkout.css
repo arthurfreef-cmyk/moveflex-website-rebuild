@@ -275,3 +275,17 @@ body.ck{margin:0;background:var(--light);color:var(--navy);font-family:var(--fon
 .ck-brand .brand-wordmark{display:block;font-size:25px;font-weight:850;line-height:1;letter-spacing:-.065em;color:#102f46;white-space:nowrap}
 
 .brand-logo{display:block;height:34px;width:auto;max-width:100%}@media(max-width:600px){.brand-logo{height:30px}}
+
+/* Checkout CureFlex: marca centralizada e etapas */
+.ck-header__in{justify-content:center;position:relative;min-height:76px}
+.ck-brand img{height:38px;width:auto}
+.ck-secure{position:absolute;right:0}
+.ck-cart-step{margin-bottom:14px}
+.ck-cart-step h1{font-size:21px;font-weight:760}
+.ck-cart-note{font-size:13px;color:var(--muted);margin:12px 0 16px!important}
+.ck-cart-back{text-align:center;margin-top:14px!important;font-size:13px}
+.ck-cart-back a{color:var(--muted);text-decoration:underline}
+#ck-conteudo[hidden]{display:none!important}
+.ck-aceitamos{margin-top:10px!important}
+.ck-selos{margin-top:20px!important}
+@media(max-width:480px){.ck-secure{display:none}.ck-header__in{min-height:68px}.ck-brand img{height:34px}}
