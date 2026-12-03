@@ -239,7 +239,8 @@
   function escolherMetodo(m) {
     E.metodo = 'pix'; $('#ck-pix-info').hidden = false; erroGeral(''); recalcular();
   }
-  // Tokenização e SDKs de pagamento removidos.\n  const cookie = (n) => { const m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
+  // Tokenização e SDKs de pagamento removidos.
+  const cookie = (n) => { const m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
   function atribuicao() {   // última origem (utm_*) + primeira origem (p_utm_*), válidas por 30 dias
     const ler = (k) => { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); return o && o.d && Date.now() - (o.t || 0) < 2592e6 ? o : null; } catch (e) { return null; } };
     const u = ler('mf_atr'), p = ler('mf_atr1'), r = Object.assign({}, u ? u.d : {});
