@@ -1,12 +1,10 @@
-/* MoveFlex · checkout próprio (carrinho + dados + entrega + Pix/cartão pela Dom). O servidor é quem manda no preço e no total; aqui só se mostra. */
+/* CureFlex · checkout visual temporário sem integração de pagamento ou servidor externo. */
 (() => {
   'use strict';
-  const CFG = window.MOVEFLEX_CONFIG, CK = window.MOVEFLEX_CHECKOUT;
+  const CFG = window.MOVEFLEX_CONFIG;
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
-  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const q = /[?&]api=([^&]+)/.exec(location.search);
-  const BASE = (local && q ? decodeURIComponent(q[1]) : CK.apiBase).replace(/\/$/, '');
+
   const TAMANHOS = [['P', '45 a 65 kg'], ['M', '65 a 85 kg'], ['G', '85 a 105 kg'], ['GG', '105 a 125 kg']];
   const LADOS = { Left: 'Esquerdo', Right: 'Direito' };
   const CHAVE_CARRINHO = 'moveflex_cart', CHAVE_CHECKOUT = 'moveflex_ck_cart', CHAVE_FORM = 'moveflex_ck_form', VALIDADE_CARRINHO = 3 * 3600 * 1000;   // CARRINHO = o da loja; CHECKOUT = a cópia que o checkout guarda quando a pessoa vai pagar
@@ -14,18 +12,9 @@
   const dig = (s) => String(s || '').replace(/\D/g, '');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pacotes = CFG.packages.map((p) => ({ id: p.id, qtd: p.quantity, titulo: p.title, sub: p.subtitle, preco: Math.round(p.price * 100), comparar: Math.round(p.comparePrice * 100), badge: p.badge }));
-  const E = { pkg: null, units: [], metodo: '', frete: null, cupom: null, taxas: { mdr: 3.99, taxas: {}, maxParcelas: 1, parcelaMinima: 500, semJurosAte: 1 }, enviando: false, idem: null, poll: [], tick: [], gw: 'dom', opcoes: [], opcoesBase: null, pedindoBase: null, ip: null, tokPend: null };
+  const E = { pkg: null, units: [], metodo: 'pix', frete: null, cupom: null, taxas: { mdr: 0, taxas: {}, maxParcelas: 1, parcelaMinima: 500, semJurosAte: 1 }, enviando: false, idem: null, poll: [], tick: [], gw: null, opcoes: [], opcoesBase: null, pedindoBase: null, ip: null, tokPend: null };
 
-  // ---------- chamadas ao servidor ----------
-  function comTempo(p, ms) { return new Promise((ok, no) => { const t = setTimeout(() => no(new Error('tempo esgotado')), ms); p.then((v) => { clearTimeout(t); ok(v); }, (e) => { clearTimeout(t); no(e); }); }); }
-  async function api(metodo, rota, corpo, ms = 20000) {
-    const r = await comTempo(fetch(BASE + rota, { method: metodo, headers: corpo ? { 'Content-Type': 'application/json' } : undefined, body: corpo ? JSON.stringify(corpo) : undefined }), ms);
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) { const e = new Error(d.mensagem || 'HTTP ' + r.status); e.http = r.status; e.dados = d; throw e; }
-    return d;
-  }
-
-  // ---------- carrinho ----------
+  // Integrações externas removidas. Nenhuma chamada de rede para pedidos, frete, CEP, cupons ou pagamentos.\n  async function api() { throw new Error('Integração externa desativada.'); }\n\n  // ---------- carrinho ----------
   const pacoteAtual = () => pacotes.find((p) => p.id === E.pkg);
   function ladosPadrao(qtd, primeiro) {
     if (qtd === 1) return [primeiro || 'Left'];
@@ -215,9 +204,7 @@
     const cep = dig($('#f-cep').value); if (cep.length !== 8) return;
     if (E.cepAtual && E.cepAtual !== cep) CAMPOS_CEP.forEach((i) => { destravar(i, false); $('#' + i).value = ''; });   // outro CEP: o endereço anterior não vale mais
     E.cepAtual = cep;
-    const st = $('#st-cep'); st.className = 'ck-status'; st.textContent = 'Buscando endereço...';
-    try {
-      const d = await api('GET', '/cep/' + cep, null, 9000);
+    const st = $('#st-cep'); st.className = 'ck-status'; st.textContent = 'Preencha o endereço manualmente; a consulta automática de CEP foi desativada.';\n    return;\n    try {\n      const d = await api('GET', '/cep/' + cep, null, 9000);
       const bairro = (d.bairro || '').slice(0, 40).trim();   // bairro com mais de 40 caracteres: só o que passa de 40 é cortado
       travar('f-rua', d.rua || ''); travar('f-bairro', bairro); travar('f-cidade', d.cidade || ''); travar('f-uf', (d.uf || '').toUpperCase());
       const faltou = CAMPOS_CEP.filter((i) => !$('#' + i).readOnly);
@@ -230,8 +217,7 @@
     }
     cotarFrete();
   }
-  async function cotarFrete() {
-    const cep = dig($('#f-cep').value); if (cep.length !== 8) return;
+  async function cotarFrete() { E.frete = { id: 'manual', preco: 0, nome: 'Frete a definir', prazo: null }; $('#ck-frete').innerHTML = '<p class="ck-dica">Frete será definido quando a nova integração estiver configurada.</p>'; recalcular(); return;\n    const cep = dig($('#f-cep').value); if (cep.length !== 8) return;
     const box = $('#ck-frete'); box.innerHTML = '<p class="ck-dica">Calculando a entrega...</p>';
     try {
       const r = await api('POST', '/frete', { cep });
@@ -298,7 +284,7 @@
   }
   // ---------- cliente que se forma enquanto digita (e-mail primeiro; depois nome, celular, CPF, endereço) ----------
   let capSig = '', capTimer = null;
-  function capturar() {
+  function capturar() { return;\n
     clearTimeout(capTimer);
     capTimer = setTimeout(() => {
       try {
@@ -324,8 +310,7 @@
   }
   function erroGeral(msg) { const el = $('#ck-erro-geral'); el.textContent = msg || ''; el.hidden = !msg; if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   function carregando(on) { const b = $('#ck-pagar'); b.disabled = on; b.querySelector('.ck-giro').hidden = !on; $('#ck-pagar-txt').textContent = on ? 'Processando...' : $('#ck-pagar-txt').textContent; if (!on) recalcular(); }
-  async function enviar(ev) {
-    ev.preventDefault(); if (E.enviando) return; erroGeral('');
+  async function enviar(ev) {\n    ev.preventDefault(); erroGeral('A finalização está temporariamente desativada. Nenhum dado será enviado e nenhum pagamento será processado.'); return;\n
     if (!validaTudo()) return;
     E.enviando = true; carregando(true);
     if (!E.idem) {   // tentativa nova de pagamento (o clique repetido da mesma tentativa não conta de novo)
@@ -508,7 +493,7 @@
     $('#ano').textContent = String(new Date().getFullYear());
   }
   // Link do e-mail (?r=): restaura o carrinho, preenche e-mail/nome e aplica o cupom que veio no e-mail
-  async function recuperarLink() {
+  async function recuperarLink() { return null;\n
     const r = new URLSearchParams(location.search).get('r'); if (!r) return null;
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* ok */ }
     const faixa = $('#ck-recuperado');
@@ -533,7 +518,7 @@
     if (!lerCarrinho()) { $('#ck-conteudo').hidden = true; $('#ck-vazio').hidden = false; return; }
     rastrear((P) => P.initiateCheckout(pedidoRastreio(pacoteAtual().preco)));
     ligar(); restaurarForm(); irParaEtapa(1); E.metodo = 'pix'; escolherMetodo('pix'); Object.keys(REGRAS).forEach((i) => { const el = $('#' + i); if (el && el.value) erro(i, REGRAS[i](el.value)); }); desenharCarrinho(); recalcular();   // o navegador pode restaurar a escolha ao recarregar
-    api('GET', '/taxas', null, 8000).then((t) => { E.taxas = Object.assign(E.taxas, t); if (t.gateway === 'appmax') { E.gw = 'appmax'; } recalcular(); }).catch(() => { const el = $('#ck-erro-geral'); el.hidden = false; el.textContent = 'O pagamento online está temporariamente indisponível. Seu carrinho fica salvo: tente de novo em alguns minutos ou fale com a gente em hello@usemoveflex.com.'; $('#ck-pagar').disabled = true; });
+    $('#ck-pagar').disabled = true; $('#ck-pagar-txt').textContent = 'PAGAMENTO INDISPONÍVEL'; $('#ck-erro-geral').hidden = false; $('#ck-erro-geral').textContent = 'Checkout em preparação. Nenhum pagamento ou envio de dados está ativo no momento.';
     if (dig($('#f-cep').value).length === 8) buscarCep();
     if (rec) aplicarCupomDoLink(rec);
   }
