@@ -40,7 +40,7 @@
     const quantity=selectedPackage.quantity,isSingle=quantity===1;
     const parent=$('#side-options');parent.replaceChildren();parent.className=isSingle?'sides':'kit-sides';
     $('#side-legend').textContent=isSingle?'3. Para qual joelho?':'3. Como quer seu kit?';
-    const options=isSingle?[['Left','Esquerdo',''],['Right','Direito','']]:[['Both','Os dois joelhos',(quantity/2)+' de cada lado'],['Left','Só esquerdo',quantity+' unidades'],['Right','Só direito',quantity+' unidades']];
+    const options=isSingle?[['Left','Esquerdo',''],['Right','Direito','']]:quantity===3?[['Both','Nos dois joelhos','2 esquerdo + 1 direito'],['BothReverse','Nos dois joelhos','1 esquerdo + 2 direito'],['Left','Só esquerdo','3 unidades'],['Right','Só direito','3 unidades']]:[['Both','Os dois joelhos','1 de cada lado'],['Left','Só esquerdo','2 unidades'],['Right','Só direito','2 unidades']];
     options.forEach(([value,title,subtitle])=>{
       const label=make('label'),input=make('input');input.type='radio';input.name='side';input.value=value;input.checked=value===(isSingle?choices[0].side:kitSide);
       const card=make('span',isSingle?'':'kit-side-card');
