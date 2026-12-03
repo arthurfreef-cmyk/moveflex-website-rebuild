@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## MoveFlex site import
+- Pages are the original site's HTML in src/site/*.html, served verbatim by route GET handlers; their CSS/JS/images live in public/. Why: pixel-identical copy of the original store with its own scripts.
+- /api/* (src/routes/api/$.ts) forwards to the original order/payment server at joelheira.usemoveflex.com. Why: checkout, coupons, freight and payment credentials live on that server, not in this app.
