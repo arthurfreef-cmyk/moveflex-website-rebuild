@@ -270,3 +270,6 @@ body.ck{margin:0;background:var(--light);color:var(--navy);font-family:var(--fon
 .ck-recuperado{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#eef3f7;border:1px solid #d6e1e9;color:var(--navy);font-size:14.5px;line-height:1.45;font-weight:600}
 .ck-recuperado.ok{background:#e8f4ee;border-color:#c9e4d6;color:#1d6b46}.ck-recuperado.no{background:#fbf3e6;border-color:#f0dcb6;color:#8a5a00}
 #ck-consent{display:block;margin-top:6px;color:#6b7a84;font-size:12.5px;line-height:1.4}
+
+/* Wordmark da identidade CureFlex no checkout */
+.ck-brand .brand-wordmark{display:block;font-size:25px;font-weight:850;line-height:1;letter-spacing:-.065em;color:#102f46;white-space:nowrap}
