@@ -32,3 +32,5 @@ use the editor.
 ## MoveFlex site import
 - Pages are the original site's HTML in src/site/*.html, served verbatim by route GET handlers; their CSS/JS/images live in public/. Why: pixel-identical copy of the original store with its own scripts.
 - /api/* (src/routes/api/$.ts) forwards to the original order/payment server at joelheira.usemoveflex.com. Why: checkout, coupons, freight and payment credentials live on that server, not in this app.
+
+- Replacement media uses CDN asset pointers in src/assets; imported HTML references their returned URLs. Why: keep uploaded binaries out of the repository while preserving the original page structure.
