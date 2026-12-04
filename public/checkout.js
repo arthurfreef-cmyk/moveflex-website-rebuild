@@ -187,23 +187,77 @@
     if (limpar && el.classList.contains('trav')) el.value = '';     // só apaga o que veio do CEP anterior; o que a pessoa digitou fica
     el.readOnly = false; el.classList.remove('trav'); el.removeAttribute('aria-readonly'); el.removeAttribute('title');
   }
+  let cepConsultando = false;
   async function buscarCep() {
-    const cep = dig($('#f-cep').value); if (cep.length !== 8) return;
-    if (E.cepAtual && E.cepAtual !== cep) CAMPOS_CEP.forEach((i) => { destravar(i, false); $('#' + i).value = ''; });   // outro CEP: o endereço anterior não vale mais
+    const cep = dig($('#f-cep').value);
+    if (cep.length !== 8 || cepConsultando || E.cepAtual === cep && E.cepConsultado === cep) return;
+    if (E.cepAtual && E.cepAtual !== cep) {
+      CAMPOS_CEP.forEach((id) => { destravar(id, false); $('#' + id).value = ''; });
+      E.cepConsultado = null;
+    }
     E.cepAtual = cep;
-    const st = $('#st-cep'); st.className = 'ck-status'; st.textContent = 'Preencha o endereço manualmente; a consulta automática de CEP foi desativada.';
-    return;
+    const st = $('#st-cep');
+    st.className = 'ck-status';
+    st.textContent = 'Consultando CEP…';
+    cepConsultando = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 9000);
     try {
-      const d = await api('GET', '/cep/' + cep, null, 9000);
-      const bairro = (d.bairro || '').slice(0, 40).trim();   // bairro com mais de 40 caracteres: só o que passa de 40 é cortado
-      travar('f-rua', d.rua || ''); travar('f-bairro', bairro); travar('f-cidade', d.cidade || ''); travar('f-uf', (d.uf || '').toUpperCase());
-      const faltou = CAMPOS_CEP.filter((i) => !$('#' + i).readOnly);
-      st.className = 'ck-status ok'; st.textContent = faltou.length ? 'CEP encontrado. Complete o endereço.' : 'Endereço encontrado. Informe o número.';
-      CAMPOS_CEP.forEach((i) => { if ($('#' + i).value) erro(i, ''); }); salvarForm();
+      let endereco = null;
+      // ViaCEP como fonte principal; BrasilAPI como alternativa em caso de indisponibilidade.
+      try {
+        const response = await fetch('https://viacep.com.br/ws/' + cep + '/json/', {
+          method: 'GET', headers: { Accept: 'application/json' }, signal: controller.signal
+        });
+        if (!response.ok) throw new Error('Falha ao consultar ViaCEP');
+        const data = await response.json();
+        if (!data.erro) endereco = {
+          rua: data.logradouro || '', bairro: data.bairro || '',
+          cidade: data.localidade || '', uf: data.uf || ''
+        };
+      } catch (primaryError) {
+        if (controller.signal.aborted) throw primaryError;
+        const response = await fetch('https://brasilapi.com.br/api/cep/v1/' + cep, {
+          method: 'GET', headers: { Accept: 'application/json' }, signal: controller.signal
+        });
+        if (response.ok) {
+          const data = await response.json();
+          endereco = {
+            rua: data.street || '', bairro: data.neighborhood || '',
+            cidade: data.city || '', uf: data.state || ''
+          };
+        }
+      }
+      if (E.cepAtual !== cep || dig($('#f-cep').value) !== cep) return;
+      if (!endereco || !(endereco.cidade && endereco.uf)) {
+        CAMPOS_CEP.forEach((id) => destravar(id, true));
+        E.cepConsultado = cep;
+        st.className = 'ck-status';
+        st.textContent = 'CEP não encontrado. Confira o número ou preencha o endereço manualmente.';
+        return;
+      }
+      travar('f-rua', endereco.rua);
+      travar('f-bairro', (endereco.bairro || '').slice(0, 40).trim());
+      travar('f-cidade', endereco.cidade);
+      travar('f-uf', endereco.uf.toUpperCase());
+      E.cepConsultado = cep;
+      const faltou = CAMPOS_CEP.filter((id) => !$('#' + id).value);
+      st.className = 'ck-status ok';
+      st.textContent = faltou.length ? 'CEP encontrado. Complete os campos restantes.' : 'Endereço preenchido automaticamente. Informe o número.';
+      CAMPOS_CEP.forEach((id) => { if ($('#' + id).value) erro(id, ''); });
+      salvarForm();
       (faltou.length ? $('#' + faltou[0]) : $('#f-numero')).focus({ preventScroll: true });
-    } catch (e) {
-      CAMPOS_CEP.forEach((i) => destravar(i, true));
-      st.className = 'ck-status'; st.textContent = e.http === 404 ? 'CEP não encontrado. Confira ou preencha o endereço abaixo.' : 'Não foi possível buscar o endereço. Preencha abaixo.';
+    } catch (error) {
+      if (E.cepAtual === cep) {
+        st.className = 'ck-status';
+        st.textContent = controller.signal.aborted
+          ? 'A consulta demorou demais. Tente novamente ou preencha o endereço manualmente.'
+          : 'Não foi possível consultar o CEP. Preencha o endereço manualmente.';
+      }
+      E.cepConsultado = null;
+    } finally {
+      clearTimeout(timeout);
+      cepConsultando = false;
     }
     cotarFrete();
   }
@@ -437,7 +491,7 @@
     $('#f-bairro').addEventListener('input', () => { if ($('#f-bairro').value.length > 40) $('#f-bairro').value = $('#f-bairro').value.slice(0, 40); });
     $('#f-uf').addEventListener('input', () => { $('#f-uf').value = $('#f-uf').value.toUpperCase().replace(/[^A-Z]/g, ''); });
     Object.keys(REGRAS).forEach((id) => { const el = $('#' + id); if (!el) return; el.addEventListener('blur', () => { if (el.value) valida(id, true); }); el.addEventListener('input', () => { if (el.classList.contains('inv')) valida(id, true); salvarForm(); }); });
-    $('#f-cep').addEventListener('input', () => { if (dig($('#f-cep').value).length === 8) buscarCep(); else { CAMPOS_CEP.forEach((i) => destravar(i, true)); $('#st-cep').textContent = ''; E.frete = null; $('#ck-frete').innerHTML = '<p class="ck-dica">Informe o CEP para ver o prazo de entrega.</p>'; recalcular(); } });
+    $('#f-cep').addEventListener('input', () => { if (dig($('#f-cep').value).length === 8) buscarCep(); else { E.cepAtual = null; E.cepConsultado = null; CAMPOS_CEP.forEach((i) => destravar(i, true)); $('#st-cep').textContent = ''; E.frete = null; $('#ck-frete').innerHTML = '<p class="ck-dica">Informe o CEP para ver o prazo de entrega.</p>'; recalcular(); } });
     $('input[name=metodo]').forEach((i) => i.addEventListener('change', () => escolherMetodo('pix')));
     $('#ck-cupom-ok').addEventListener('click', aplicarCupom);
     $('#f-cupom').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupom(); } });
