@@ -83,12 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Joelheira MoveFlex" },
       { name: "description", content: "Joelheira MoveFlex de compressão ajustável" },
-      { name: "author", content: "Lovable" },
       { property: "og:title", content: "Joelheira MoveFlex" },
       { property: "og:description", content: "Joelheira MoveFlex de compressão ajustável" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
