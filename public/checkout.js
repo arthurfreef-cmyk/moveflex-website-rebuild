@@ -21,7 +21,15 @@
   const E = { pkg: null, units: [], metodo: 'pix', frete: null, cupom: null, taxas: { mdr: 0, taxas: {}, maxParcelas: 1, parcelaMinima: 500, semJurosAte: 1 }, enviando: false, idem: null, poll: [], tick: [], gw: null, opcoes: [], opcoesBase: null, pedindoBase: null, ip: null, tokPend: null };
 
   // Integrações externas removidas. Nenhuma chamada de rede para pedidos, frete, CEP, cupons ou pagamentos.
-  async function api() { throw new Error('Integração externa desativada.'); }
+  async function api(metodo, caminho, corpo, ms) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 20000);
+    try {
+      const r = await fetch('/api' + caminho, { method: metodo, headers: corpo ? { 'Content-Type': 'application/json' } : {}, body: corpo ? JSON.stringify(corpo) : undefined, signal: ctl.signal });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { const e = new Error(d.mensagem || 'HTTP ' + r.status); e.http = r.status; throw e; }
+      return d;
+    } catch (e) { if (e.name === 'AbortError') throw new Error('tempo esgotado'); throw e; } finally { clearTimeout(t); }
+  }
 
   // ---------- carrinho ----------
   const pacoteAtual = () => pacotes.find((p) => p.id === E.pkg);
@@ -53,7 +61,7 @@
     $('#cart-itens').innerHTML = E.units.map((u) => '<li>1× Tam. ' + esc(u.tamanho) + ' · ' + LADOS[u.lado] + '</li>').join('');
   }
   function marcarEtapa(n) {
-    $('#ck-passos li').forEach((li, i) => { li.classList.toggle('atual', i + 1 === n); li.classList.toggle('feito', i + 1 < n); const sp = li.querySelector('span'); if (sp) sp.textContent = i + 1 < n ? '✓' : String(i + 1); });
+    $$('#ck-passos li').forEach((li, i) => { li.classList.toggle('atual', i + 1 === n); li.classList.toggle('feito', i + 1 < n); const sp = li.querySelector('span'); if (sp) sp.textContent = i + 1 < n ? '✓' : String(i + 1); });
   }
   function irParaEtapa(n) {
     $('#ck-cart-step').hidden = n !== 1; $('#ck-conteudo').hidden = n !== 2; $('#ck-final').hidden = n !== 3; marcarEtapa(n);
@@ -133,7 +141,7 @@
     ['mastercard', /^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/, 'Mastercard']
   ];
   const marcaDe = (n) => { n = dig(n); for (const m of MARCAS) if (m[1].test(n)) return m; return null; };
-  function desenharAceitamos() { $('#ck-aceitamos').innerHTML = `<span class="ck-bd">${LOGOS.pix}</span>`; }
+  function desenharAceitamos() { const el = $('#ck-aceitamos'); if (el) el.innerHTML = `<span class="ck-bd">${LOGOS.pix}</span>`; }
   function desenharBandeiras() {
     $('#ck-bandeiras').innerHTML = ['visa', 'mastercard', 'elo', 'amex', 'diners'].map((k) => `<span class="ck-bd" data-b="${k}">${LOGOS[k]}</span>`).join('');
   }
@@ -234,6 +242,7 @@
         E.cepConsultado = cep;
         st.className = 'ck-status';
         st.textContent = 'CEP não encontrado. Confira o número ou preencha o endereço manualmente.';
+        cotarFrete();
         return;
       }
       travar('f-rua', endereco.rua);
@@ -261,14 +270,14 @@
     }
     cotarFrete();
   }
-  async function cotarFrete() { E.frete = null; $('#ck-frete').innerHTML = '<p class="ck-dica">O cálculo do frete será disponibilizado quando a integração de entrega for configurada.</p>'; recalcular(); return;
+  async function cotarFrete() { E.frete = null;
     const cep = dig($('#f-cep').value); if (cep.length !== 8) return;
     const box = $('#ck-frete'); box.innerHTML = '<p class="ck-dica">Calculando a entrega...</p>';
     try {
       const r = await api('POST', '/frete', { cep });
       const o = r.opcoes[0]; E.frete = o;
       const prazo = o.prazo ? `Chega em ${o.prazo.min} a ${o.prazo.max} dias úteis` : '';
-      box.innerHTML = `<div class="ck-opt"><div><b>${esc(o.nome)}</b><small>${esc(prazo)} · com código de rastreio</small></div><span class="ck-verde">${o.preco === 0 ? 'Grátis' : brl(o.preco)}</span></div>`;
+      box.innerHTML = `<div class="ck-opt"><div><b>${esc(o.nome)}</b><small>${esc(prazo ? prazo + ' · ' : '')}com código de rastreio</small></div><span class="ck-verde">${o.preco === 0 ? 'Grátis' : brl(o.preco)}</span></div>`;
     } catch (e) { E.frete = null; box.innerHTML = '<p class="ck-dica" style="color:#b3261e">Não foi possível calcular a entrega agora. Tente de novo em instantes.</p>'; }
     recalcular();
   }
@@ -316,7 +325,7 @@
   function erroGeral(msg) { const el = $('#ck-erro-geral'); el.textContent = msg || ''; el.hidden = !msg; if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   function carregando(on) { const b = $('#ck-pagar'); b.disabled = on; b.querySelector('.ck-giro').hidden = !on; $('#ck-pagar-txt').textContent = on ? 'Processando...' : $('#ck-pagar-txt').textContent; if (!on) recalcular(); }
   async function enviar(ev) {
-    ev.preventDefault(); erroGeral('A finalização está temporariamente desativada. Nenhum dado será enviado e nenhum pagamento será processado.'); return;
+    ev.preventDefault();
 
     if (!validaTudo()) return;
     E.enviando = true; carregando(true);
@@ -469,7 +478,7 @@
         <p class="ck-conf-txt"><b>Pagamento:</b> ${esc(pagto)}</p></div>
       <div class="ck-card ck-conf-card"><h3>Entrega</h3>
         <p class="ck-conf-txt"><b>${esc(val('f-nome'))}</b><br>${esc(val('f-rua'))}, ${esc(val('f-numero'))}${val('f-compl') ? ' · ' + esc(val('f-compl')) : ''}<br>${esc(val('f-bairro'))} · ${esc(val('f-cidade'))} - ${esc(val('f-uf'))}<br>CEP ${esc(cep)}</p>
-        ${prazo ? `<span class="ck-conf-tag">Prazo de entrega: ${esc(prazo)} · com código de rastreio</span>` : ''}</div>
+        ${prazo ? `<span class="ck-conf-tag">Prazo de entrega: ${esc(prazo ? prazo + ' · ' : '')}com código de rastreio</span>` : ''}</div>
       <div class="ck-card ck-conf-card"><h3>Próximos passos</h3>
         <ol class="ck-conf-tl">
           <li class="feito"><span class="b" aria-hidden="true">✓</span><div><b>Pagamento aprovado</b><small>Recebemos o seu pedido.</small></div></li>
@@ -492,7 +501,7 @@
     $('#f-uf').addEventListener('input', () => { $('#f-uf').value = $('#f-uf').value.toUpperCase().replace(/[^A-Z]/g, ''); });
     Object.keys(REGRAS).forEach((id) => { const el = $('#' + id); if (!el) return; el.addEventListener('blur', () => { if (el.value) valida(id, true); }); el.addEventListener('input', () => { if (el.classList.contains('inv')) valida(id, true); salvarForm(); }); });
     $('#f-cep').addEventListener('input', () => { if (dig($('#f-cep').value).length === 8) buscarCep(); else { E.cepAtual = null; E.cepConsultado = null; CAMPOS_CEP.forEach((i) => destravar(i, true)); $('#st-cep').textContent = ''; E.frete = null; $('#ck-frete').innerHTML = '<p class="ck-dica">Informe o CEP para ver o prazo de entrega.</p>'; recalcular(); } });
-    $('input[name=metodo]').forEach((i) => i.addEventListener('change', () => escolherMetodo('pix')));
+    document.querySelectorAll('input[name=metodo]').forEach((i) => i.addEventListener('change', () => escolherMetodo('pix')));
     $('#ck-cupom-ok').addEventListener('click', aplicarCupom);
     $('#f-cupom').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupom(); } });
     $('#ck-form').addEventListener('submit', enviar);
@@ -526,7 +535,6 @@
     if (!lerCarrinho()) { $('#ck-conteudo').hidden = true; $('#ck-vazio').hidden = false; return; }
     rastrear((P) => P.initiateCheckout(pedidoRastreio(pacoteAtual().preco)));
     ligar(); restaurarForm(); irParaEtapa(1); E.metodo = 'pix'; escolherMetodo('pix'); Object.keys(REGRAS).forEach((i) => { const el = $('#' + i); if (el && el.value) erro(i, REGRAS[i](el.value)); }); desenharCarrinho(); recalcular();   // o navegador pode restaurar a escolha ao recarregar
-    $('#ck-pagar').disabled = true; $('#ck-pagar-txt').textContent = 'PAGAMENTO INDISPONÍVEL'; $('#ck-erro-geral').hidden = false; $('#ck-erro-geral').textContent = 'Checkout em preparação. Nenhum pagamento ou envio de dados está ativo no momento.';
     if (dig($('#f-cep').value).length === 8) buscarCep();
     if (rec) aplicarCupomDoLink(rec);
   }

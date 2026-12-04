@@ -1,0 +1,87 @@
+import { z } from "zod";
+
+/** Preços em centavos, espelhando public/config.js. O servidor nunca confia no total enviado pelo navegador. */
+export const PACKAGE_PRICES: Record<string, number> = { single: 4700, pair: 7900, triple: 9900 };
+
+const FRUITFY_BASE = "https://api.fruitfy.io/api";
+
+export const orderSchema = z.object({
+  pacote: z.string(),
+  total: z.number().int().optional(),
+  cliente: z.object({
+    nome: z.string().trim().min(3).max(120),
+    email: z.string().trim().email().max(160),
+    celular: z.string().regex(/^\d{10,13}$/),
+    cpf: z.string().regex(/^\d{11}$/),
+  }),
+  atribuicao: z.record(z.string(), z.unknown()).optional(),
+});
+
+function credentials() {
+  const token = process.env["FRUITFY_API_TOKEN"];
+  const store = process.env["FRUITFY_STORE_ID"];
+  const product = process.env["FRUITFY_PRODUCT_ID"];
+  if (!token || !store || !product) throw new Error("Fruitfy credentials missing");
+  return { token, store, product };
+}
+
+async function fruitfy(path: string, init: RequestInit = {}) {
+  const c = credentials();
+  const res = await fetch(FRUITFY_BASE + path, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${c.token}`,
+      "Store-Id": c.store,
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      // Sem User-Agent o Cloudflare da Fruitfy bloqueia a chamada (erro 1010).
+      "User-Agent": "CureFlexCheckout/1.0",
+    },
+  });
+  const body = (await res.json().catch(() => ({}))) as Record<string, any>;
+  return { status: res.status, body };
+}
+
+export type PixResult =
+  | { ok: true; pedido: string; chave: string; total: number; pix: { copiaECola: string; qrUrl: string; expira: string | null } }
+  | { ok: false; status: number; mensagem: string };
+
+export async function createPix(input: z.infer<typeof orderSchema>): Promise<PixResult> {
+  const value = PACKAGE_PRICES[input.pacote];
+  if (!value) return { ok: false, status: 400, mensagem: "Pacote inválido." };
+  if (input.total !== undefined && input.total !== value) return { ok: false, status: 409, mensagem: "Os valores foram atualizados." };
+  const utm: Record<string, string> = {};
+  for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
+    const v = input.atribuicao?.[k];
+    if (typeof v === "string" && v) utm[k] = v.slice(0, 200);
+  }
+  const phone = input.cliente.celular.length <= 11 ? "55" + input.cliente.celular : input.cliente.celular;
+  const { status, body } = await fruitfy("/pix/charge", {
+    method: "POST",
+    body: JSON.stringify({
+      name: input.cliente.nome, email: input.cliente.email, phone, cpf: input.cliente.cpf,
+      items: [{ id: credentials().product, value, quantity: 1 }],
+      ...(Object.keys(utm).length ? { utm } : {}),
+    }),
+  });
+  const d = body["data"];
+  if (status >= 300 || !d?.pix?.code) {
+    console.error("Fruitfy pix error", status, JSON.stringify(body).slice(0, 500));
+    const errs = body["errors"] as Record<string, string[]> | undefined;
+    const first = errs ? Object.values(errs)[0]?.[0] : undefined;
+    return { ok: false, status: status === 422 ? 422 : 502, mensagem: first || "Não foi possível gerar o Pix agora. Tente novamente." };
+  }
+  return { ok: true, pedido: d.order_id, chave: d.order_id, total: value, pix: { copiaECola: d.pix.code, qrUrl: d.pix.qr_code_base64, expira: d.pix.expires_at ?? null } };
+}
+
+export async function orderStatus(id: string): Promise<string> {
+  if (!/^[0-9a-zA-Z-]{6,64}$/.test(id)) return "falhou";
+  const { status, body } = await fruitfy(`/order/${encodeURIComponent(id)}`);
+  if (status !== 200) return "pendente";
+  const s = String(body["data"]?.status || "");
+  if (s === "paid" || s === "approved") return "pago";
+  if (s.includes("cancel")) return "cancelado";
+  if (s.includes("expir")) return "expirado";
+  if (s.includes("refus") || s.includes("fail")) return "recusado";
+  return "pendente";
+}
