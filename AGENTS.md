@@ -34,3 +34,4 @@ use the editor.
 - /api/* (src/routes/api/$.ts) forwards to the original order/payment server at joelheira.usemoveflex.com. Why: checkout, coupons, freight and payment credentials live on that server, not in this app.
 
 - Replacement media uses CDN asset pointers in src/assets; imported HTML references their returned URLs. Why: keep uploaded binaries out of the repository while preserving the original page structure.
+- Load the supplied browser-only UTMify UTMs script once through public/tracking.js, preserving its supplied attributes independently of the Meta Pixel. Why: every imported page already shares this entry point, including checkout, without changing the original HTML or adding a sales-reporting API.

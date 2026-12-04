@@ -1,9 +1,21 @@
-/* Meta Pixel CureFlex — rastreamento exclusivamente pelo navegador. A API de eventos do servidor está desativada; não enviar requests para /api/track. */
+/* UTMify + Meta Pixel CureFlex — rastreamento pelo navegador. A API de eventos do servidor está desativada; não enviar requests para /api/track. */
 (() => {
   'use strict';
-  if(window.MoveFlexPixel)return;
   // Arquivos abertos pelo Finder não enviam tráfego de desenvolvimento à Meta.
   if(!['http:','https:'].includes(window.location.protocol))return;
+  // Configuração do arquivo UTMify enviado, sem a camada de ofuscação.
+  // Independente do Pixel: carrega uma única vez em cada página, incluindo o checkout.
+  const utmifyUrl='https://cdn.utmify.com.br/scripts/utms/latest.js';
+  if(!document.querySelector('script[src="'+utmifyUrl+'"]')){
+    const script=document.createElement('script');
+    script.src=utmifyUrl;
+    script.async=true;
+    script.defer=true;
+    script.setAttribute('data-utmify-prevent-xcod-sck','');
+    script.setAttribute('data-utmify-prevent-subids','');
+    (document.head||document.documentElement).appendChild(script);
+  }
+  if(window.MoveFlexPixel)return;
   // Origem do tráfego (UTM/click ids): gravada em QUALQUER página em que a pessoa chegue, para chegar até o pedido.
   // mf_atr = última origem; mf_atr1 = primeira origem (só grava se ainda não existe). Vale 30 dias.
   try{const p=new URLSearchParams(location.search),d={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid','ttclid'].forEach(k=>{if(p.get(k))d[k]=p.get(k).slice(0,120);});
