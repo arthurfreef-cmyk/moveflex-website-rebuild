@@ -5,6 +5,17 @@
   if(!['http:','https:'].includes(window.location.protocol))return;
   // Configuração do arquivo UTMify enviado, sem a camada de ofuscação.
   // Independente do Pixel: carrega uma única vez em cada página, incluindo o checkout.
+  // Pixel de atribuição UTMify (pixelId decodificado do snippet fornecido).
+  // Mantém o carregamento único e separado do script de captura de UTMs.
+  const utmifyPixelUrl='https://cdn.utmify.com.br/scripts/pixel/pixel.js';
+  if(!document.querySelector('script[src="'+utmifyPixelUrl+'"]')){
+    window.pixelId='6b12eb778ce879866babfb4a';
+    const pixelScript=document.createElement('script');
+    pixelScript.src=utmifyPixelUrl;
+    pixelScript.async=true;
+    pixelScript.defer=true;
+    (document.head||document.documentElement).appendChild(pixelScript);
+  }
   const utmifyUrl='https://cdn.utmify.com.br/scripts/utms/latest.js';
   if(!document.querySelector('script[src="'+utmifyUrl+'"]')){
     const script=document.createElement('script');
