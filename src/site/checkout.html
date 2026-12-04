@@ -17,8 +17,8 @@
 <main class="ck-col-wrap ck-main" id="ck-main">
   <div id="ck-vazio" class="ck-card ck-vazio" hidden>
     <h1>Seu carrinho está vazio</h1>
-    <p>Escolha o tamanho e a quantidade da sua Cureknee para continuar.</p>
-    <a class="ck-btn" href="/#tamanhos">Escolher minha Cureknee</a>
+    <p>Escolha o tamanho e a quantidade da sua CureKnee para continuar.</p>
+    <a class="ck-btn" href="/#tamanhos">Escolher minha CureKnee</a>
   </div>
 
   <ol class="ck-passos" id="ck-passos" aria-label="Etapas da compra">
@@ -26,9 +26,9 @@
   </ol>
   <section id="ck-cart-step" class="ck-card ck-cart-step" aria-labelledby="ck-cart-title">
     <div class="ck-resumo__topo"><h1 id="ck-cart-title">Seu carrinho</h1><a class="ck-link" href="/#tamanhos">Editar pedido</a></div>
-    <div class="ck-item"><img src="/assets/moveflex-produto-1.jpg" width="72" height="72" alt="Joelheira Cureknee"><div class="ck-item__t"><b>Joelheira Cureknee</b><span id="cart-pacote"></span><ul id="cart-itens" class="ck-itens"></ul></div><b class="ck-item__p" id="cart-preco"></b></div>
+    <div class="ck-item"><img src="/assets/moveflex-produto-1.jpg" width="72" height="72" alt="Joelheira CureKnee"><div class="ck-item__t"><b>Joelheira CureKnee</b><span id="cart-pacote"></span><ul id="cart-itens" class="ck-itens"></ul></div><b class="ck-item__p" id="cart-preco"></b></div>
     <dl class="ck-totais"><div class="ck-total"><dt>Total dos produtos</dt><dd id="cart-total"></dd></div></dl>
-    <p class="ck-cart-note">O frete será calculado na próxima etapa, após informar seu CEP.</p>
+    <p class="ck-cart-note">O cálculo do frete será disponibilizado quando a integração de entrega estiver configurada.</p>
     <button type="button" class="ck-btn ck-btn--pagar" id="ck-ir-entrega">CONTINUAR PARA ENTREGA</button>
     <p class="ck-cart-back"><a href="/">Continuar comprando</a></p>
   </section>
@@ -62,7 +62,7 @@
 
       <section class="ck-sec" aria-labelledby="t-opcoes">
         <h2 id="t-opcoes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> Opções de entrega</h2>
-        <div id="ck-frete" class="ck-frete" aria-live="polite"><p class="ck-dica">Informe o CEP para ver o prazo de entrega.</p></div>
+        <div id="ck-frete" class="ck-frete" aria-live="polite"><p class="ck-dica">O cálculo do frete estará disponível após a configuração da integração de entrega.</p></div>
       </section>
 
       <section class="ck-sec" aria-labelledby="t-pagamento">
@@ -75,13 +75,13 @@
 
       <details class="ck-sec ck-sec--cupom" id="s-cupom">
         <summary><span class="ck-cupom__t"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg> Cupom de desconto <i>(opcional)</i></span><svg class="ck-cupom__seta" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <div class="ck-cupom__f"><input id="f-cupom" placeholder="Digite seu cupom" autocomplete="off" aria-label="Código do cupom"><button type="button" class="ck-btn ck-btn--leve" id="ck-cupom-ok">Aplicar</button></div>
+        <div class="ck-cupom__f"><input id="f-cupom" placeholder="Cupons temporariamente indisponíveis" autocomplete="off" aria-label="Código do cupom" disabled><button type="button" class="ck-btn ck-btn--leve" id="ck-cupom-ok" disabled>Indisponível</button></div>
         <small class="ck-nota" id="ck-cupom-msg" aria-live="polite"></small>
       </details>
 
       <section class="ck-sec ck-resumo" aria-labelledby="t-resumo">
         <div class="ck-resumo__topo"><h2 id="t-resumo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg> Resumo do pedido</h2><a class="ck-link" href="/#tamanhos">Editar</a></div>
-        <div class="ck-item"><img src="/assets/moveflex-produto-1.jpg" width="64" height="64" alt="Joelheira Cureknee"><div class="ck-item__t"><b>Joelheira Cureknee</b><span id="rs-pacote"></span><ul id="rs-itens" class="ck-itens"></ul></div><b class="ck-item__p" id="rs-preco"></b></div>
+        <div class="ck-item"><img src="/assets/moveflex-produto-1.jpg" width="64" height="64" alt="Joelheira CureKnee"><div class="ck-item__t"><b>Joelheira CureKnee</b><span id="rs-pacote"></span><ul id="rs-itens" class="ck-itens"></ul></div><b class="ck-item__p" id="rs-preco"></b></div>
         <dl class="ck-totais">
           <div><dt>Subtotal</dt><dd id="rs-sub"></dd></div>
           <div id="rs-desc-l" hidden><dt>Desconto</dt><dd id="rs-desc" class="ck-verde"></dd></div>
@@ -117,5 +117,5 @@
 <script src="/config.js?v=20261108c"></script>
 
 <script src="/tracking.js?v=20261125b"></script>
-<script src="/checkout.js?v=20261203-offline"></script>
+<script src="/checkout.js?v=20261204-fix2"></script>
 </body></html>
