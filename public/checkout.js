@@ -2,6 +2,12 @@
 (() => {
   'use strict';
   const CFG = window.MOVEFLEX_CONFIG;
+  if (!CFG || !Array.isArray(CFG.packages) || !CFG.packages.length) {
+    console.error('[CureFlex checkout] Configuração de pacotes ausente ou inválida.');
+    const vazio = document.querySelector('#ck-vazio');
+    if (vazio) { vazio.hidden = false; vazio.querySelector('h1').textContent = 'Não foi possível carregar os produtos'; }
+    return;
+  }
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
 
@@ -75,27 +81,9 @@
   }
   const parcelaEscolhida = () => (E.metodo === 'cartao' && $('#f-parcelas').value ? +$('#f-parcelas').value : 1);
   function totais() { const base = baseSemJuros(); const juros = E.metodo === 'cartao' ? plano(parcelaEscolhida(), base).juros : 0; return { sub: pacoteAtual().preco, desc: descontoCupom(), frete: E.frete ? E.frete.preco : null, juros, total: base + juros }; }
-  function desenharParcelas() { return; /* Somente Pix está disponível no checkout. */
-    
-    const base = baseSemJuros(), sel = $('#f-parcelas'), atual = sel.value;
-    let opts = [];
-
-    else for (let n = 1; n <= E.taxas.maxParcelas; n++) { const p = plano(n, base); if (n > 1 && p.parcela < E.taxas.parcelaMinima) break; opts.push(p); }
-    sel.innerHTML = opts.map((p) => `<option value="${p.n}">${p.n}× de ${brl(p.parcela)}${p.juros ? ' (total ' + brl(p.total) + ')' : ' sem juros'}</option>`).join('');
-    if (atual && opts.some((p) => String(p.n) === atual)) sel.value = atual;
-    const maxN = Math.max(opts.length > 1 ? opts[opts.length - 1].n : 1, 1); $('#ck-cartao-sub').textContent = maxN > 1 ? 'Parcele em até ' + maxN + 'x' : 'À vista';
-    notaJuros();
-  }
-  function notaJuros() { return; /* Somente Pix está disponível no checkout. */
-     const p = plano(parcelaEscolhida(), baseSemJuros()); $('#ck-nota-juros').textContent = p.juros ? 'Parcelamento com juros de ' + brl(p.juros) + ' no total.' : ''; }
-  async function carregarParcelas() { return; /* Somente Pix está disponível no checkout. */
-    
-    const base = baseSemJuros(); return;
-    E.pedindoBase = base;
-    try { const r = await api('POST', '/parcelas', { pacote: E.pkg, cupom: E.cupom ? E.cupom.codigo : null }, 15000); if (r.base === baseSemJuros()) { E.opcoes = r.opcoes; E.opcoesBase = r.base; } }
-    catch (e) { /* segue com 1x */ }
-    E.pedindoBase = null; recalcular();
-  }
+  function desenharParcelas() { /* Somente Pix está disponível; não há campos de cartão. */ }
+  function notaJuros() { /* Pix não possui parcelamento. */ }
+  async function carregarParcelas() { /* Parcelamento indisponível no checkout atual. */ }
   function recalcular() {
     carregarParcelas();
     desenharParcelas();
@@ -219,7 +207,7 @@
     }
     cotarFrete();
   }
-  async function cotarFrete() { E.frete = { id: 'manual', preco: 0, nome: 'Frete a definir', prazo: null }; $('#ck-frete').innerHTML = '<p class="ck-dica">Frete será definido quando a nova integração estiver configurada.</p>'; recalcular(); return;
+  async function cotarFrete() { E.frete = null; $('#ck-frete').innerHTML = '<p class="ck-dica">O cálculo do frete será disponibilizado quando a integração de entrega for configurada.</p>'; recalcular(); return;
     const cep = dig($('#f-cep').value); if (cep.length !== 8) return;
     const box = $('#ck-frete'); box.innerHTML = '<p class="ck-dica">Calculando a entrega...</p>';
     try {
