@@ -8,7 +8,7 @@
   function buildContactURL(data){
     const subject='[CureFlex] '+String(data.assunto||'Atendimento')+(data.pedido?' · Pedido '+String(data.pedido).trim():'');
     const body='Nome: '+String(data.nome||'').trim()+'\nE-mail para resposta: '+String(data.email||'').trim()+'\nPedido: '+(String(data.pedido||'').trim()||'Não informado')+'\n\n'+String(data.mensagem||'').trim();
-    return 'mailto:hello@usemoveflex.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    return 'mailto:hello@usecureflex.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   }
   function buildTrackingURL(value){
     const code=String(value||'').replace(/\s+/g,'').toUpperCase();
