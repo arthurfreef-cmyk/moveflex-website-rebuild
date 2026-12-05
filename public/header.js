@@ -1,9 +1,9 @@
-/* MoveFlex · ícones do topo (carrinho e conta) em todas as páginas da loja.
-   O carrinho vive no aparelho do cliente (localStorage "moveflex_cart", gravado ao clicar em "Adicionar ao carrinho").
+/* CureKnee · ícones do topo (carrinho e conta) em todas as páginas da loja.
+   O carrinho vive no aparelho do cliente (localStorage "cureknee_cart", gravado ao clicar em "Adicionar ao carrinho").
    Na página da loja o ícone reabre o pop-up do pedido; nas outras páginas leva à loja, que já abre o pop-up. */
 (() => {
   'use strict';
-  const unidades = () => { try { const c = JSON.parse(localStorage.getItem('moveflex_cart') || 'null'); return c && Array.isArray(c.units) ? c.units.length : 0; } catch (e) { return 0; } };
+  const unidades = () => { try { const c = JSON.parse(localStorage.getItem('cureknee_cart') || 'null'); return c && Array.isArray(c.units) ? c.units.length : 0; } catch (e) { return 0; } };
   function atualizar() {
     const n = unidades(), b = document.getElementById('hdr-badge'), btn = document.getElementById('hdr-cart');
     if (b) { b.textContent = String(n); b.hidden = n < 1; }
