@@ -98,11 +98,11 @@
     const items=$('#order-items');items.replaceChildren();
     const grouped=[];cart.units.forEach(u=>{const g=grouped.find(x=>x.tamanho===u.tamanho&&x.lado===u.lado);if(g)g.quantity++;else grouped.push({tamanho:u.tamanho,lado:u.lado,quantity:1});});
     grouped.forEach(g=>{const row=make('tr');row.append(make('td','',g.quantity+' '+(g.quantity===1?'unidade':'unidades')),make('td','',g.tamanho),make('td','',g.lado==='Left'?'Esquerdo':'Direito'));items.append(row);});
-    $('#checkout-description').textContent='Sua seleção foi salva nesta página. A finalização da compra será disponibilizada aqui em breve.';
+    $('#checkout-description').textContent='Seu pedido está salvo. Continue para informar os dados de entrega e gerar o Pix.';
     const checkoutLink=$('#checkout-link');
-    if(checkoutLink) checkoutLink.hidden=true;
+    if(checkoutLink) { checkoutLink.href='/checkout/'; checkoutLink.hidden=false; }
     const fine=$('.order-dialog .fine-print');
-    if(fine) fine.textContent='Nenhum pagamento será solicitado nesta etapa.';
+    if(fine) fine.textContent='Você verá o valor final e as opções de pagamento na próxima etapa.';
   }
   function openOrderDialog(){const d=$('#order-dialog');if(!d.open)openDialog(d);}
   // Usado pelo ícone do carrinho (header.js): reabre o pop-up com o carrinho do aparelho; carrinho vazio leva à escolha de tamanho.
