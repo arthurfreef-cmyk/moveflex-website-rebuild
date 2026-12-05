@@ -1,5 +1,5 @@
-/* Configuração compartilhada da vitrine e do checkout CureFlex. */
-window.MOVEFLEX_CONFIG = {
+/* Configuração compartilhada da vitrine e do checkout CureKnee. */
+window.CUREKNEE_CONFIG = {
   locale: 'pt-BR',
   currency: 'BRL',
   packages: [
