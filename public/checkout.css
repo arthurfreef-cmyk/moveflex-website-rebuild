@@ -420,3 +420,26 @@ body.ck{background:#f2f5f7}
  .ck-frete-opcao small{font-size:11.5px}
  .ck-frete-opcao strong{font-size:13px}
 }
+
+
+/* Conversão e usabilidade: checkout mais direto, legível e confortável no mobile */
+.ck-main{padding-top:18px}
+#ck-form{gap:10px}
+.ck-sec{scroll-margin-top:16px}
+.ck-campo label{font-size:13px}
+.ck input:not([type=radio]):not([type=checkbox]),.ck select{min-height:52px}
+.ck-btn--pagar{min-height:62px;letter-spacing:.01em;box-shadow:0 5px 14px rgba(21,128,61,.18)}
+.ck-btn--pagar:disabled{opacity:.55;box-shadow:none}
+.ck-lgpd{line-height:1.55;margin-top:2px}
+.ck-home-btn{min-height:42px}
+@media(max-width:600px){
+ .ck-col-wrap{width:calc(100% - 24px)}
+ .ck-main{padding-top:14px;padding-bottom:32px}
+ #ck-form{gap:9px}
+ .ck-sec{padding:15px;border-radius:12px}
+ .ck-sec h2{font-size:16px;margin-bottom:12px}
+ .ck-dupla{gap:9px}
+ .ck-btn--pagar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 5px 22px rgba(16,47,70,.2);min-height:60px}
+ .ck-lgpd{padding-inline:4px}
+}
+@media(prefers-reduced-motion:reduce){.ck-frete-opcao{transition:none}}
