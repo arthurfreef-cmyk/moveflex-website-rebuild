@@ -387,3 +387,36 @@ body.ck{background:#f2f5f7}
 .ck-home-btn:hover{background:#f4f8fa;border-color:#b9cbd5}
 .ck-home-btn:focus-visible{outline:3px solid rgba(16,47,70,.25);outline-offset:2px}
 @media(max-width:480px){.ck-header__in{justify-content:space-between}.ck-home-btn{min-height:38px;padding:0 9px;font-size:11px;gap:4px}.ck-home-btn svg{width:15px;height:15px}.ck-secure{display:none}}
+
+
+/* Frete CureFlex — escolha clara e destaque dos prazos */
+.ck-frete{gap:12px}
+.ck-frete-opcao{
+  position:relative;gap:12px;padding:15px 14px;min-height:82px;
+  border:1.5px solid #d5dfe4;border-radius:14px;
+  transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.ck-frete-opcao:hover{border-color:#7294aa}
+.ck-frete-opcao.selecionada{
+  border-color:var(--blue);background:#edf5fa;
+  box-shadow:0 0 0 2px rgba(52,103,139,.12);
+}
+.ck-frete-opcao input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.ck-frete-opcao span{display:block;flex:1;min-width:0}
+.ck-frete-opcao b{font-size:14px;line-height:1.35;color:var(--navy)}
+.ck-frete-opcao small{display:block;margin-top:5px;font-size:12px;line-height:1.45;color:#5d707c}
+.ck-frete-opcao strong{font-size:14px;white-space:nowrap;color:var(--navy)}
+.ck-frete-opcao .ck-verde{color:var(--green-d);font-weight:800}
+.ck-frete-opcao.selecionada:after{
+  content:"Selecionado";position:absolute;right:12px;top:-9px;
+  padding:2px 8px;border-radius:99px;background:var(--blue);color:#fff;
+  font-size:10px;font-weight:750;letter-spacing:.01em;
+}
+.ck-sec[aria-labelledby="t-opcoes"]{border-color:#d5e1e8}
+.ck-sec[aria-labelledby="t-opcoes"] .ck-dica{padding:12px 13px;border-radius:10px;background:#f5f8fa;line-height:1.5}
+@media(max-width:480px){
+ .ck-frete-opcao{min-height:78px;padding:13px 11px;gap:9px}
+ .ck-frete-opcao b{font-size:13px}
+ .ck-frete-opcao small{font-size:11.5px}
+ .ck-frete-opcao strong{font-size:13px}
+}
