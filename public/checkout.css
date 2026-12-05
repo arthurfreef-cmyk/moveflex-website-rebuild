@@ -305,3 +305,13 @@ body.ck{margin:0;background:var(--light);color:var(--navy);font-family:var(--fon
 .ck-frete-opcao b{display:block;font-size:14px}
 .ck-frete-opcao small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
 .ck-frete-opcao strong{font-size:14px;white-space:nowrap}
+
+
+/* Atualização transparente do checkout enquanto a integração de pagamento está desativada */
+.ck-status-checkout,.ck-aviso-pagamento{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid #e7c98d;border-radius:12px;background:#fff8e8;color:#725016;font-size:14px;line-height:1.45}
+.ck-status-checkout{margin:0 0 16px}
+.ck-status-checkout b,.ck-aviso-pagamento b{font-size:14px;color:#68460d}
+.ck-aviso-pagamento{margin:0 0 12px}
+#ck-pagar:disabled{opacity:.58;cursor:not-allowed;filter:saturate(.55);box-shadow:none}
+.ck-cart-note{padding:12px 14px;border:1px solid #e7c98d;border-radius:10px;background:#fff8e8;color:#725016;line-height:1.45}
+@media(max-width:480px){.ck-status-checkout,.ck-aviso-pagamento{font-size:13px;padding:12px}.ck-cart-note{font-size:12.5px}}
