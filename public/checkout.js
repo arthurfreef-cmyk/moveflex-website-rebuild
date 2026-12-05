@@ -96,7 +96,7 @@
     $('#rs-juros-l').hidden = !t.juros; $('#rs-juros').textContent = brl(t.juros);
     $('#rs-total').textContent = brl(t.total);
     $('#rs-parc').textContent = E.metodo === 'cartao' && parcelaEscolhida() > 1 ? parcelaEscolhida() + '× de ' + brl(plano(parcelaEscolhida(), baseSemJuros()).parcela) : '';
-    $('#ck-pagar-txt').textContent = 'COMPRAR AGORA · ' + brl(t.total);
+    $('#ck-pagar-txt').textContent = 'GERAR PIX · ' + brl(t.total);
     const pronto = !!E.frete && !E.enviando;
     $('#ck-pagar').disabled = !pronto;
     $('#ck-pagar').setAttribute('aria-disabled', String(!pronto));
@@ -201,6 +201,7 @@
       E.cepConsultado = null;
     }
     E.cepAtual = cep;
+    cotarFrete(); // cotação independente do preenchimento do endereço: roda em paralelo e reduz a espera
     const st = $('#st-cep');
     st.className = 'ck-status';
     st.textContent = 'Consultando CEP…';
@@ -265,7 +266,6 @@
       clearTimeout(timeout);
       cepConsultando = false;
     }
-    cotarFrete();
   }
   function selecionarFrete(tipo) {
     const valor = E.valorExpresso;
@@ -351,7 +351,7 @@
     };
   }
   function erroGeral(msg) { const el = $('#ck-erro-geral'); el.textContent = msg || ''; el.hidden = !msg; if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-  function carregando(on) { const b = $('#ck-pagar'); b.disabled = on; b.querySelector('.ck-giro').hidden = !on; $('#ck-pagar-txt').textContent = on ? 'Processando...' : $('#ck-pagar-txt').textContent; if (!on) recalcular(); }
+  function carregando(on) { const b = $('#ck-pagar'); b.disabled = on; b.querySelector('.ck-giro').hidden = !on; $('#ck-pagar-txt').textContent = on ? 'Gerando Pix...' : $('#ck-pagar-txt').textContent; if (!on) recalcular(); }
   async function enviar(ev) {
     ev.preventDefault();
     if (E.enviando) return;
