@@ -64,7 +64,13 @@
   function desenharResumo() {
     const p = pacoteAtual();
     $('#rs-pacote').textContent = p.titulo;
-    $('#rs-preco').textContent = brl(p.preco); $('#rs-preco').setAttribute('aria-label', 'Preço do kit: ' + brl(p.preco));
+    const precoKit = brl(p.preco);
+    const precoEl = $('#rs-preco');
+    precoEl.textContent = precoKit;
+    precoEl.setAttribute('aria-label', 'Preço do kit: ' + precoKit);
+    precoEl.hidden = false;
+    precoEl.style.display = 'block';
+    $('#rs-sub').textContent = precoKit;
     $('#rs-itens').innerHTML = E.units.map((u) => `<li>1× Tam. ${esc(u.tamanho)} · ${LADOS[u.lado]}</li>`).join('');
   }
 
