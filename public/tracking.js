@@ -1,4 +1,4 @@
-/* UTMify + Meta Pixel CureFlex — rastreamento pelo navegador. A API de eventos do servidor está desativada; não enviar requests para /api/track. */
+/* UTMify + Meta Pixel CureKnee — rastreamento pelo navegador. A API de eventos do servidor está desativada; não enviar requests para /api/track. */
 (() => {
   'use strict';
   // Arquivos abertos pelo Finder não enviam tráfego de desenvolvimento à Meta.
@@ -26,7 +26,7 @@
     script.setAttribute('data-utmify-prevent-subids','');
     (document.head||document.documentElement).appendChild(script);
   }
-  if(window.MoveFlexPixel)return;
+  if(window.CureKneePixel)return;
   // Origem do tráfego (UTM/click ids): gravada em QUALQUER página em que a pessoa chegue, para chegar até o pedido.
   // mf_atr = última origem; mf_atr1 = primeira origem (só grava se ainda não existe). Vale 30 dias.
   try{const p=new URLSearchParams(location.search),d={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid','ttclid'].forEach(k=>{if(p.get(k))d[k]=p.get(k).slice(0,120);});
@@ -34,7 +34,7 @@
   // Navegador da equipe: abrir qualquer página com ?interno=1 desliga o Pixel e o envio ao servidor NESTE navegador (?interno=0 volta ao normal).
   try{const q=new URLSearchParams(location.search).get('interno');if(q==='1')localStorage.setItem('mf_interno','1');else if(q==='0')localStorage.removeItem('mf_interno');}catch(e){}
   let interno=false;try{interno=localStorage.getItem('mf_interno')==='1';}catch(e){}
-  if(interno){const no=()=>{};window.MoveFlexPixel=Object.freeze({addToCart:no,initiateCheckout:no,addPaymentInfo:no,purchase:no});return;}
+  if(interno){const no=()=>{};window.CureKneePixel=Object.freeze({addToCart:no,initiateCheckout:no,addPaymentInfo:no,purchase:no});return;}
   const PIXEL_ID='1667663018230672';
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   window.fbq('init',PIXEL_ID);
@@ -81,14 +81,14 @@
     try{window.fbq('track','Purchase',data,{eventID:id});}catch(e){/* ok */}
   }
   function contact(){if(contactRecorded)return;contactRecorded=true;track('Contact',{contact_method:'email'});}
-  window.MoveFlexPixel=Object.freeze({addToCart,initiateCheckout,addPaymentInfo,purchase});
+  window.CureKneePixel=Object.freeze({addToCart,initiateCheckout,addPaymentInfo,purchase});
 
   track('PageView');
   function ready(){
     if(document.getElementById('hero-title')&&document.getElementById('purchase-form')){
-      const config=window.MOVEFLEX_CONFIG;
+      const config=window.CUREKNEE_CONFIG;
       const single=config?.packages?.find(pack=>pack.quantity===1);
-      const data={content_name:'Joelheira MoveFlex',content_category:'Joelheiras',content_type:'product'};
+      const data={content_name:'Joelheira CureKnee',content_category:'Joelheiras',content_type:'product'};
       if(single&&Number.isFinite(single.price)){data.value=single.price;data.currency=config.currency;}
       track('ViewContent',data);
     }
