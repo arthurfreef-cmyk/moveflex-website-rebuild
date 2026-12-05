@@ -294,3 +294,14 @@ body.ck{margin:0;background:var(--light);color:var(--navy);font-family:var(--fon
 .ck-metodos .ck-metodo input[value="cartao"],
 .ck-metodos .ck-metodo:has(input[value="cartao"]),
 #ck-cartao,#ck-bandeiras{display:none!important}
+
+
+/* Opções de frete */
+.ck-frete{display:grid;gap:10px}
+.ck-frete-opcao{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1.5px solid #c4d0d6;border-radius:12px;background:#fff;cursor:pointer;min-height:66px}
+.ck-frete-opcao.selecionada{border-color:var(--blue);background:var(--blue-l);box-shadow:0 0 0 1px var(--blue)}
+.ck-frete-opcao input{width:18px;height:18px;accent-color:var(--blue);flex:none}
+.ck-frete-opcao span{flex:1;min-width:0}
+.ck-frete-opcao b{display:block;font-size:14px}
+.ck-frete-opcao small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.ck-frete-opcao strong{font-size:14px;white-space:nowrap}
