@@ -315,3 +315,53 @@ body.ck{margin:0;background:var(--light);color:var(--navy);font-family:var(--fon
 #ck-pagar:disabled{opacity:.58;cursor:not-allowed;filter:saturate(.55);box-shadow:none}
 .ck-cart-note{padding:12px 14px;border:1px solid #e7c98d;border-radius:10px;background:#fff8e8;color:#725016;line-height:1.45}
 @media(max-width:480px){.ck-status-checkout,.ck-aviso-pagamento{font-size:13px;padding:12px}.ck-cart-note{font-size:12.5px}}
+
+
+/* Refinamento CureFlex — hierarquia visual, leitura e conforto no celular */
+body.ck{background:#f2f5f7}
+.ck-main{padding-top:22px}
+.ck-header{box-shadow:0 2px 12px rgba(16,47,70,.045)}
+.ck-header__in{min-height:72px}
+.ck-card,.ck-sec{box-shadow:0 3px 14px rgba(16,47,70,.045);border-color:#e1e8ec}
+.ck-passos{margin-bottom:18px;gap:10px}
+.ck-passos li{font-size:12px;letter-spacing:.01em}
+.ck-passos li span{width:30px;height:30px;font-size:13px}
+.ck-passos li:not(:last-child):after{top:14px}
+.ck-sec{padding:18px}
+.ck-sec h2{font-size:17px;margin-bottom:15px}
+.ck-campo{gap:7px;margin-bottom:14px}
+.ck-campo label{font-size:13px;color:#263f50}
+.ck input:not([type=radio]):not([type=checkbox]),.ck select{min-height:50px;border-color:#cbd6dc;border-radius:11px;background:#fff}
+.ck input::placeholder{color:#98a6ae}
+.ck input:focus,.ck select:focus{border-color:#34678b;box-shadow:0 0 0 2px rgba(52,103,139,.08)}
+.ck-frete-opcao{padding:15px;border-radius:13px;min-height:74px}
+.ck-frete-opcao b{font-size:14px}
+.ck-frete-opcao small{font-size:12.5px;line-height:1.4}
+.ck-metodo__c{padding:15px;border-radius:13px;min-height:70px}
+.ck-box{border-style:solid;background:#f2f8f5;border-color:#d5e9dd;color:#315c45;line-height:1.5}
+.ck-resumo{border-color:#d7e2e8}
+.ck-total{font-size:20px!important}
+.ck-btn--pagar{min-height:60px;letter-spacing:.01em;box-shadow:0 5px 14px rgba(21,128,61,.18);transition:transform .15s,box-shadow .15s,background .15s}
+.ck-btn--pagar:not(:disabled):active{transform:translateY(1px);box-shadow:0 2px 7px rgba(21,128,61,.18)}
+.ck-btn--pagar:disabled{opacity:.55;box-shadow:none;cursor:not-allowed}
+.ck-cart-note{border:1px solid #e2eaf0;background:#f5f8fa;color:#526572}
+.ck-cart-step{box-shadow:0 4px 18px rgba(16,47,70,.06)}
+.ck-cart-step .ck-item{align-items:center}
+.ck-selos li{box-shadow:0 2px 8px rgba(16,47,70,.035)}
+.ck-erro-geral{border:1px solid #f2cbc7;line-height:1.45}
+.ck-copia input{min-width:0}
+.ck-copia .ck-btn{flex:none}
+.ck-qr{width:min(230px,70vw);height:auto;aspect-ratio:1;object-fit:contain}
+.ck-footer{margin-top:8px}
+@media(max-width:480px){
+  .ck-main{padding-top:15px;padding-bottom:32px}
+  .ck-sec{padding:15px}
+  .ck-passos{margin-bottom:14px}
+  .ck-passos li{font-size:10.5px}
+  .ck-dupla{grid-template-columns:1fr 1fr}
+  .ck-campo label{font-size:12.5px}
+  .ck-copia{flex-direction:column}
+  .ck-copia .ck-btn{width:100%}
+  .ck-btn--pagar{min-height:58px}
+}
+@media(prefers-reduced-motion:reduce){.ck-btn--pagar{transition:none}}
