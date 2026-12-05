@@ -379,3 +379,11 @@ body.ck{background:#f2f5f7}
   .ck-campo input{font-size:16px!important}
   .ck-sec h2{line-height:1.3}
 }
+
+
+/* Botão de retorno à página inicial no cabeçalho do checkout */
+.ck-header__in{justify-content:space-between;gap:12px}
+.ck-home-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;border:1px solid var(--border);border-radius:10px;color:var(--ink,#102f46);background:#fff;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap;transition:background .18s,border-color .18s}
+.ck-home-btn:hover{background:#f4f8fa;border-color:#b9cbd5}
+.ck-home-btn:focus-visible{outline:3px solid rgba(16,47,70,.25);outline-offset:2px}
+@media(max-width:480px){.ck-header__in{justify-content:space-between}.ck-home-btn{min-height:38px;padding:0 9px;font-size:11px;gap:4px}.ck-home-btn svg{width:15px;height:15px}.ck-secure{display:none}}
