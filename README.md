@@ -1,6 +1,6 @@
-# MoveFlex Website Rebuild
+# CureKnee Website Rebuild
 
-https://joelheira.usemoveflex.com traga meu site inteiro para um projeto da lovable sem erros e bugs, quero testar a lovable como projetor do meu site pois minha outra ferramenta esta uma merda
+https://joelheira.usecureknee.com traga meu site inteiro para um projeto da lovable sem erros e bugs, quero testar a lovable como projetor do meu site pois minha outra ferramenta esta uma merda
 
 This project was built with [Lovable](https://lovable.dev).
 
