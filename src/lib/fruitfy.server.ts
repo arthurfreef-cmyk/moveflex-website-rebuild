@@ -95,7 +95,7 @@ export async function createPix(input: z.infer<typeof orderSchema>): Promise<Pix
     const first = errs ? Object.values(errs)[0]?.[0] : undefined;
     return { ok: false, status: status === 422 ? 422 : 502, mensagem: first || "Não foi possível gerar o Pix agora. Tente novamente." };
   }
-  return { ok: true, pedido: d.order_id, chave: d.order_id, total: value, pix: { copiaECola: d.pix.code, qrUrl: d.pix.qr_code_base64, expira: d.pix.expires_at ?? null } };
+  return { ok: true, pedido: d.order_id, chave: d.order_id, total: value, pix: { copiaECola: d.pix.code, qrBase64: String(d.pix.qr_code_base64 || "").replace(/^data:image\/[^;]+;base64,/, ""), expira: d.pix.expires_at ?? null } };
 }
 
 export async function orderStatus(id: string): Promise<string> {
