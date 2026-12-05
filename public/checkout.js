@@ -102,7 +102,7 @@
     $('#rs-juros-l').hidden = !t.juros; $('#rs-juros').textContent = brl(t.juros);
     $('#rs-total').textContent = brl(t.total);
     $('#rs-parc').textContent = E.metodo === 'cartao' && parcelaEscolhida() > 1 ? parcelaEscolhida() + '× de ' + brl(plano(parcelaEscolhida(), baseSemJuros()).parcela) : '';
-    $('#ck-pagar-txt').textContent = 'GERAR PIX · ' + brl(t.total);
+    $('#ck-pagar-txt').textContent = 'COMPRAR AGORA';
     const pronto = !!E.frete && !E.enviando;
     $('#ck-pagar').disabled = !pronto;
     $('#ck-pagar').setAttribute('aria-disabled', String(!pronto));
@@ -582,8 +582,6 @@
     $('#ck-cupom-ok').addEventListener('click', aplicarCupom);
     $('#f-cupom').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupom(); } });
     $('#ck-form').addEventListener('submit', enviar);
-    // O CTA usa click explícito para impedir que o navegador recarregue o checkout antes da resposta da API.
-    $('#ck-pagar').addEventListener('click', enviar);
     idsBase.concat(['f-compl']).forEach((id) => {
       const el = $('#' + id);
       if (!el) return;
