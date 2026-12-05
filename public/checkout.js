@@ -271,26 +271,51 @@
     cotarFrete();
   }
   function valorFreteExpresso() {
-    const chave = 'cureflex_frete_expresso_v1';
+    const chave = 'cureflex_frete_expresso_centavos_v1';
     try {
       let valor = Number(localStorage.getItem(chave));
-      if (!Number.isInteger(valor) || valor < 14 || valor > 19) {
-        valor = 14 + Math.floor(Math.random() * 6);
+      if (!Number.isInteger(valor) || valor < 1437 || valor > 1989) {
+        // Valor individual entre R$ 14,37 e R$ 19,89, mantido para este navegador.
+        valor = 1437 + Math.floor(Math.random() * (1989 - 1437 + 1));
         localStorage.setItem(chave, String(valor));
       }
       return valor;
     } catch (_) {
-      return 14 + Math.floor(Math.random() * 6);
+      return 1437 + Math.floor(Math.random() * (1989 - 1437 + 1));
     }
+  }
+  function selecionarFrete(tipo) {
+    const valor = valorFreteExpresso();
+    E.frete = tipo === 'gratis'
+      ? { id: 'gratis', nome: 'Frete grátis', preco: 0 }
+      : { id: 'expresso-' + valor, nome: 'Frete expresso', preco: valor };
+    const box = $('#ck-frete');
+    box.querySelectorAll('input[name="opcao-frete"]').forEach((input) => {
+      input.checked = input.value === tipo;
+      input.closest('.ck-frete-opcao')?.classList.toggle('selecionada', input.checked);
+    });
+    recalcular();
   }
   async function cotarFrete() {
     const cep = dig($('#f-cep').value);
     if (cep.length !== 8) { E.frete = null; recalcular(); return; }
     const box = $('#ck-frete');
     const valor = valorFreteExpresso();
-    E.frete = { id: 'expresso-' + valor, nome: 'Frete expresso', preco: valor * 100 };
-    box.innerHTML = '<div class="ck-opt"><div><b>Frete expresso</b><small>Entrega com rastreamento. Valor informado antes da finalização.</small></div><span class="ck-verde">' + brl(E.frete.preco) + '</span></div>';
-    recalcular();
+    box.innerHTML = `
+      <label class="ck-frete-opcao selecionada">
+        <input type="radio" name="opcao-frete" value="expresso" checked>
+        <span><b>Frete expresso</b><small>Entrega com rastreamento</small></span>
+        <strong>${brl(valor)}</strong>
+      </label>
+      <label class="ck-frete-opcao">
+        <input type="radio" name="opcao-frete" value="gratis">
+        <span><b>Frete grátis</b><small>Opção econômica</small></span>
+        <strong class="ck-verde">Grátis</strong>
+      </label>`;
+    box.querySelectorAll('input[name="opcao-frete"]').forEach((input) => {
+      input.addEventListener('change', () => selecionarFrete(input.value));
+    });
+    selecionarFrete('expresso');
   }
 
   // ---------- pagamento ----------
