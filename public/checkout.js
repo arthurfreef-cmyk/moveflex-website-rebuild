@@ -102,7 +102,7 @@
     $('#rs-juros-l').hidden = !t.juros; $('#rs-juros').textContent = brl(t.juros);
     $('#rs-total').textContent = brl(t.total);
     $('#rs-parc').textContent = E.metodo === 'cartao' && parcelaEscolhida() > 1 ? parcelaEscolhida() + '× de ' + brl(plano(parcelaEscolhida(), baseSemJuros()).parcela) : '';
-    $('#ck-pagar-txt').textContent = E.metodo === 'pix' ? 'Pagar com Pix · ' + brl(t.total) : 'Pagar ' + brl(t.total);
+    $('#ck-pagar-txt').textContent = 'COMPRAR AGORA · ' + brl(t.total);
   }
 
   // ---------- cupom ----------
@@ -270,15 +270,26 @@
     }
     cotarFrete();
   }
-  async function cotarFrete() { E.frete = null;
-    const cep = dig($('#f-cep').value); if (cep.length !== 8) return;
-    const box = $('#ck-frete'); box.innerHTML = '<p class="ck-dica">Calculando a entrega...</p>';
+  function valorFreteExpresso() {
+    const chave = 'cureflex_frete_expresso_v1';
     try {
-      const r = await api('POST', '/frete', { cep });
-      const o = r.opcoes[0]; E.frete = o;
-      const prazo = o.prazo ? `Chega em ${o.prazo.min} a ${o.prazo.max} dias úteis` : '';
-      box.innerHTML = `<div class="ck-opt"><div><b>${esc(o.nome)}</b><small>${esc(prazo ? prazo + ' · ' : '')}com código de rastreio</small></div><span class="ck-verde">${o.preco === 0 ? 'Grátis' : brl(o.preco)}</span></div>`;
-    } catch (e) { E.frete = null; box.innerHTML = '<p class="ck-dica" style="color:#b3261e">Não foi possível calcular a entrega agora. Tente de novo em instantes.</p>'; }
+      let valor = Number(localStorage.getItem(chave));
+      if (!Number.isInteger(valor) || valor < 14 || valor > 19) {
+        valor = 14 + Math.floor(Math.random() * 6);
+        localStorage.setItem(chave, String(valor));
+      }
+      return valor;
+    } catch (_) {
+      return 14 + Math.floor(Math.random() * 6);
+    }
+  }
+  async function cotarFrete() {
+    const cep = dig($('#f-cep').value);
+    if (cep.length !== 8) { E.frete = null; recalcular(); return; }
+    const box = $('#ck-frete');
+    const valor = valorFreteExpresso();
+    E.frete = { id: 'expresso-' + valor, nome: 'Frete expresso', preco: valor * 100 };
+    box.innerHTML = '<div class="ck-opt"><div><b>Frete expresso</b><small>Entrega com rastreamento. Valor informado antes da finalização.</small></div><span class="ck-verde">' + brl(E.frete.preco) + '</span></div>';
     recalcular();
   }
 
