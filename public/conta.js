@@ -1,4 +1,4 @@
-/* MoveFlex · Minha conta. Entrar com e-mail + CPF da compra (sem senha) ou pelo link do pedido recém-pago.
+/* CureKnee · Minha conta. Entrar com e-mail + CPF da compra (sem senha) ou pelo link do pedido recém-pago.
    O acesso fica guardado só neste navegador (localStorage "mf_conta"); "Sair" apaga. */
 (() => {
   'use strict';
@@ -25,7 +25,7 @@
 
   // ---------- entrar ----------
   function telaEntrar(aviso) {
-    document.title = 'Entrar | CureFlex';
+    document.title = 'Entrar | CureKnee';
     const sec = el('section', 'cv'), box = el('div', 'cv-box'), form = el('form'); form.noValidate = true;
     const campo = (id, rotulo, attrs) => { const w = el('div', 'cv-campo'); w.append(el('label', '', rotulo, { for: id })); const i = el('input', 'cv-in'); i.id = id; Object.keys(attrs).forEach((k) => i.setAttribute(k, attrs[k])); w.append(i); return [w, i]; };
     const [wE, iE] = campo('c-email', 'E-mail', { type: 'email', inputmode: 'email', autocomplete: 'email', placeholder: 'seuemail@exemplo.com' });
@@ -43,7 +43,7 @@
       try { const d = await api('POST', '/conta/entrar', { email, cpf: dig(iC.value) }); gravar(d.token); telaPedidos(d); }
       catch (e) { erro.textContent = e.http === 401 ? 'E-mail ou CPF não conferem.' : (e.message || 'Não foi possível entrar agora.'); btn.disabled = false; btn.textContent = 'Entrar'; }
     });
-    const voltar = el('a', 'cv-voltar', 'Ainda não comprou? Ver a Cureknee', { href: '/' });
+    const voltar = el('a', 'cv-voltar', 'Ainda não comprou? Ver a CureKnee', { href: '/' });
     box.append(icUser(), el('h1', '', 'Minha conta'), el('p', 'sub', 'Entre para acompanhar seus pedidos.'), form, el('p', 'cv-dica', 'Use o e-mail e o CPF da compra.'), voltar);
     sec.append(box); app.replaceChildren(sec);
   }
@@ -77,7 +77,7 @@
     caixa.append(card);
     const dois = el('div', 'cp-2');
     const itens = el('div', 'cp-blk'); itens.append(el('h3', '', 'Itens'));
-    p.itens.forEach((i) => { const l = el('div', 'cp-it'); l.append(el('img', '', '', { src: '/assets/moveflex-produto-1.jpg', alt: '', width: '56', height: '56' })); const t = el('div'); t.append(el('b', '', 'Joelheira Cureknee'), el('small', '', 'Tamanho ' + i.tamanho + ' · ' + (LADO[i.lado] || i.lado) + ' · ' + i.qtd + ' un.')); l.append(t); itens.append(l); });
+    p.itens.forEach((i) => { const l = el('div', 'cp-it'); l.append(el('img', '', '', { src: '/assets/cureknee-produto-1.jpg', alt: '', width: '56', height: '56' })); const t = el('div'); t.append(el('b', '', 'Joelheira CureKnee'), el('small', '', 'Tamanho ' + i.tamanho + ' · ' + (LADO[i.lado] || i.lado) + ' · ' + i.qtd + ' un.')); l.append(t); itens.append(l); });
     const lin = el('div', 'cp-linhas'); const add = (a, b, cls, t) => { const d = el('div', t || ''); d.append(el('span', '', a), el('span', cls || '', b)); lin.append(d); };
     add('Produtos', brl(p.subtotal)); if (p.desconto > 0) add('Desconto', '– ' + brl(p.desconto)); if (p.juros > 0) add('Juros do parcelamento', brl(p.juros));
     add('Frete', p.frete.preco === 0 ? 'Grátis' : brl(p.frete.preco), p.frete.preco === 0 ? 'gr' : ''); add('Total', brl(p.total), '', 't'); itens.append(lin);
@@ -89,13 +89,13 @@
     return caixa;
   }
   function telaPedidos(d) {
-    document.title = 'Meus pedidos | CureFlex';
+    document.title = 'Meus pedidos | CureKnee';
     const sec = el('section', 'cp'), w = el('div', 'cp-w'), topo = el('div', 'cp-top'), t = el('div');
     t.append(el('h1', '', 'Meus pedidos'), el('small', '', d.email));
     const sair = el('button', 'cp-sair', 'Sair', { type: 'button' }); sair.addEventListener('click', () => { gravar(''); telaEntrar(); });
     topo.append(t, sair); w.append(topo);
     if (!d.pedidos.length) {
-      const v = el('div', 'cp-vazio'); v.append(el('h2', '', 'Você ainda não tem pedidos'), el('p', '', 'Quando comprar, o andamento aparece aqui.'), el('a', 'cv-btn verde', 'Ver a Cureknee', { href: '/' })); w.append(v); sec.append(w); app.replaceChildren(sec); return;
+      const v = el('div', 'cp-vazio'); v.append(el('h2', '', 'Você ainda não tem pedidos'), el('p', '', 'Quando comprar, o andamento aparece aqui.'), el('a', 'cv-btn verde', 'Ver a CureKnee', { href: '/' })); w.append(v); sec.append(w); app.replaceChildren(sec); return;
     }
     let atual = d.pedidos.find((p) => p.numero === d.selecionado) || d.pedidos[0];
     const grid = el('div', 'cp-grid'), lista = el('div', 'cp-lista'), cx = el('div');
