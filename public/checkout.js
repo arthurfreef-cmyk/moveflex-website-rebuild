@@ -582,6 +582,8 @@
     $('#ck-cupom-ok').addEventListener('click', aplicarCupom);
     $('#f-cupom').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupom(); } });
     $('#ck-form').addEventListener('submit', enviar);
+    // O CTA usa click explícito para impedir que o navegador recarregue o checkout antes da resposta da API.
+    $('#ck-pagar').addEventListener('click', enviar);
     idsBase.concat(['f-compl']).forEach((id) => {
       const el = $('#' + id);
       if (!el) return;
