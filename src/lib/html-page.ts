@@ -1,5 +1,5 @@
 /**
- * Serves an imported page from the original MoveFlex site as-is, so its own
+ * Serves an imported page from the original CureKnee site as-is, so its own
  * CSS and scripts (in /public) behave exactly like the original.
  */
 export function htmlResponse(html: string): Response {
