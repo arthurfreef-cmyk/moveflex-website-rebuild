@@ -1,4 +1,4 @@
-/* MoveFlex · checkout clássico (coluna única, mobile-first). Mesmas cores do site. */
+/* CureKnee · checkout clássico (coluna única, mobile-first). Mesmas cores do site. */
 :root{--navy:#102f46;--navy-deep:#0c2639;--blue:#34678b;--blue-l:#e8f0f6;--muted:#63737d;--orange:#dd572b;--light:#f4f7f8;--border:#dce3e6;--cream:#faf8f4;--green:#15803d;--green-d:#166534;--green-l:#e6f3ea;--red:#b3261e;--r:14px;--font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body.ck{margin:0;background:var(--light);color:var(--navy);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -271,12 +271,12 @@ body.ck{margin:0;background:var(--light);color:var(--navy);font-family:var(--fon
 .ck-recuperado.ok{background:#e8f4ee;border-color:#c9e4d6;color:#1d6b46}.ck-recuperado.no{background:#fbf3e6;border-color:#f0dcb6;color:#8a5a00}
 #ck-consent{display:block;margin-top:6px;color:#6b7a84;font-size:12.5px;line-height:1.4}
 
-/* Wordmark da identidade CureFlex no checkout */
+/* Wordmark da identidade CureKnee no checkout */
 .ck-brand .brand-wordmark{display:block;font-size:25px;font-weight:850;line-height:1;letter-spacing:-.065em;color:#102f46;white-space:nowrap}
 
 .brand-logo{display:block;height:34px;width:auto;max-width:100%}@media(max-width:600px){.brand-logo{height:30px}}
 
-/* Checkout CureFlex: marca centralizada e etapas */
+/* Checkout CureKnee: marca centralizada e etapas */
 .ck-header__in{justify-content:center;position:relative;min-height:76px}
 .ck-brand img{height:38px;width:auto}
 .ck-secure{position:absolute;right:0}
@@ -317,7 +317,7 @@ body.ck{margin:0;background:var(--light);color:var(--navy);font-family:var(--fon
 @media(max-width:480px){.ck-status-checkout,.ck-aviso-pagamento{font-size:13px;padding:12px}.ck-cart-note{font-size:12.5px}}
 
 
-/* Refinamento CureFlex — hierarquia visual, leitura e conforto no celular */
+/* Refinamento CureKnee — hierarquia visual, leitura e conforto no celular */
 body.ck{background:#f2f5f7}
 .ck-main{padding-top:22px}
 .ck-header{box-shadow:0 2px 12px rgba(16,47,70,.045)}
@@ -389,7 +389,7 @@ body.ck{background:#f2f5f7}
 @media(max-width:480px){.ck-header__in{justify-content:space-between}.ck-home-btn{min-height:38px;padding:0 9px;font-size:11px;gap:4px}.ck-home-btn svg{width:15px;height:15px}.ck-secure{display:none}}
 
 
-/* Frete CureFlex — escolha clara e destaque dos prazos */
+/* Frete CureKnee — escolha clara e destaque dos prazos */
 .ck-frete{gap:12px}
 .ck-frete-opcao{
   position:relative;gap:12px;padding:15px 14px;min-height:82px;
