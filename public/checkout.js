@@ -52,19 +52,13 @@
     return false;
   }
   function salvarCarrinho() { try { localStorage.setItem(CHAVE_CHECKOUT, JSON.stringify({ pkg: E.pkg, units: E.units, t: Date.now() })); } catch (e) { /* ok */ } }
-  function desenharCarrinho() { desenharResumo(); desenharEtapaCarrinho(); }
-  function desenharEtapaCarrinho() {
-    const p = pacoteAtual();
-    $('#cart-pacote').textContent = p.titulo;
-    $('#cart-preco').textContent = brl(p.preco);
-    $('#cart-total').textContent = brl(p.preco);
-    $('#cart-itens').innerHTML = E.units.map((u) => '<li>1× Tam. ' + esc(u.tamanho) + ' · ' + LADOS[u.lado] + '</li>').join('');
-  }
   function marcarEtapa(n) {
     $$('#ck-passos li').forEach((li, i) => { li.classList.toggle('atual', i + 1 === n); li.classList.toggle('feito', i + 1 < n); const sp = li.querySelector('span'); if (sp) sp.textContent = i + 1 < n ? '✓' : String(i + 1); });
   }
   function irParaEtapa(n) {
-    $('#ck-cart-step').hidden = n !== 1; $('#ck-conteudo').hidden = n !== 2; $('#ck-final').hidden = n !== 3; marcarEtapa(n);
+    $('#ck-conteudo').hidden = n !== 1;
+    $('#ck-final').hidden = true;
+    marcarEtapa(n);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function desenharResumo() {
@@ -389,7 +383,7 @@
   }
 
   // ---------- telas finais ----------
-  function final(htmlTxt, tipo) { $('#ck-cart-step').hidden = true; $('#ck-conteudo').hidden = true; const f = $('#ck-final'); f.hidden = false; f.className = tipo === 'conf' ? 'ck-conf' : 'ck-card ck-finalbox'; f.innerHTML = htmlTxt; marcarEtapa(tipo === 'conf' ? 3 : 2); window.scrollTo({ top: 0, behavior: 'smooth' }); f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
+  function final(htmlTxt, tipo) { $('#ck-conteudo').hidden = true; const f = $('#ck-final'); f.hidden = false; f.className = tipo === 'conf' ? 'ck-conf' : 'ck-card ck-finalbox'; f.innerHTML = htmlTxt; marcarEtapa(tipo === 'conf' ? 2 : 1); window.scrollTo({ top: 0, behavior: 'smooth' }); f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
   function limpar() { E.poll.concat(E.tick).forEach(clearInterval); E.poll = []; E.tick = []; }
   function acompanhar(r, aoDecidir) {
     let n = 0; E.poll.forEach(clearInterval); E.poll = [];
@@ -572,7 +566,6 @@
     } catch (e) { /* armazenamento indisponível: segue normalmente */ }
   }
   function ligar() {
-    $('#ck-ir-entrega').addEventListener('click', () => irParaEtapa(2));
     const mascara = (id, fn) => $('#' + id).addEventListener('input', () => { const el = $('#' + id), v = fn(el.value); if (v !== el.value) el.value = v; });
     mascara('f-cpf', maskCpf); mascara('f-celular', maskTel); mascara('f-cep', maskCep); desenharAceitamos();
     $('#f-bairro').addEventListener('input', () => { if ($('#f-bairro').value.length > 40) $('#f-bairro').value = $('#f-bairro').value.slice(0, 40); });
@@ -619,7 +612,7 @@
     const rec = await recuperarLink();
     if (!lerCarrinho()) { $('#ck-conteudo').hidden = true; $('#ck-vazio').hidden = false; return; }
     rastrear((P) => P.initiateCheckout(pedidoRastreio(pacoteAtual().preco)));
-    ligar(); restaurarForm(); irParaEtapa(1); E.metodo = 'pix'; escolherMetodo('pix'); Object.keys(REGRAS).forEach((i) => { const el = $('#' + i); if (el && el.value) erro(i, REGRAS[i](el.value)); }); desenharCarrinho(); recalcular();   // o navegador pode restaurar a escolha ao recarregar
+    ligar(); restaurarForm(); irParaEtapa(1); E.metodo = 'pix'; escolherMetodo('pix'); Object.keys(REGRAS).forEach((i) => { const el = $('#' + i); if (el && el.value) erro(i, REGRAS[i](el.value)); }); desenharResumo(); recalcular();   // o navegador pode restaurar a escolha ao recarregar
     if (dig($('#f-cep').value).length === 8) buscarCep();
     if (rec) aplicarCupomDoLink(rec);
   }
