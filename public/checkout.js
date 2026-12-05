@@ -296,12 +296,12 @@
     box.innerHTML = `
       <label class="ck-frete-opcao selecionada">
         <input type="radio" name="opcao-frete" value="expresso" checked>
-        <span><b>Frete expresso</b><small>Entrega com rastreamento</small></span>
+        <span><b>SEDEX · Frete expresso</b><small>Prazo estimado: 1 a 2 dias úteis · Com rastreamento</small></span>
         <strong>${brl(valor)}</strong>
       </label>
       <label class="ck-frete-opcao">
         <input type="radio" name="opcao-frete" value="gratis">
-        <span><b>Frete grátis</b><small>Opção econômica</small></span>
+        <span><b>Frete grátis</b><small>Prazo estimado: 3 a 7 dias úteis · Sem custo adicional</small></span>
         <strong class="ck-verde">Grátis</strong>
       </label>`;
     box.querySelectorAll('input[name="opcao-frete"]').forEach((input) => {
