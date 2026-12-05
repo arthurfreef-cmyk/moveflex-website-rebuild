@@ -1,4 +1,4 @@
-/* Configuração da vitrine. O checkout antigo está temporariamente desativado. */
+/* Configuração compartilhada da vitrine e do checkout CureFlex. */
 window.MOVEFLEX_CONFIG = {
   locale: 'pt-BR',
   currency: 'BRL',
