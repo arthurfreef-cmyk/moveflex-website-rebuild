@@ -577,3 +577,31 @@ body.ck{
  .ck-item img{width:64px;height:64px}
  .ck-btn--pagar{position:static!important;bottom:auto!important;z-index:auto!important;box-shadow:0 7px 17px rgba(22,128,91,.16)!important}
 }
+
+
+/* Correções finais: preço do kit sempre visível e controles com contraste real */
+.ck-item{display:grid!important;grid-template-columns:68px minmax(0,1fr);align-items:center!important;gap:13px!important}
+.ck-item>img{grid-column:1;grid-row:1;width:68px!important;height:68px!important}
+.ck-item__t{grid-column:2;grid-row:1;min-width:0}
+.ck-item__price{grid-column:1/-1;display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;margin-top:2px;border:1px solid #cbded7;border-radius:12px;background:#eaf5ef!important}
+.ck-item__price>span{display:block!important;color:#345b50!important;font-size:13px!important;font-weight:750!important}
+.ck-item__p{display:block!important;visibility:visible!important;opacity:1!important;color:#116447!important;font-size:21px!important;line-height:1.2;font-weight:900!important;white-space:nowrap}
+.ck-totais>div:first-child{display:flex!important;visibility:visible!important;opacity:1!important}
+.ck-totais>div:first-child dt,.ck-totais>div:first-child dd{color:#244b5a!important;font-weight:750!important}
+.ck-resumo .ck-total dd{color:#116447!important}
+.ck-home-btn{background:#214d60!important;color:#fff!important;border-color:#6d8995!important}
+.ck-home-btn:hover{background:#2d6477!important;color:#fff!important}
+.ck-btn,.ck-btn:link,.ck-btn:visited{color:#fff!important}
+.ck-btn--leve,.ck-btn--leve:link,.ck-btn--leve:visited{background:#173f53!important;color:#fff!important;border:1px solid #173f53!important}
+.ck-btn--leve:hover{background:#102b3d!important;color:#fff!important}
+.ck-btile{background:#fff!important;color:#17364b!important;border:1.5px solid #c5d6d3!important}
+.ck-btile.on,.ck-btile[aria-checked="true"]{background:#e7f3ef!important;color:#123f4d!important;border-color:#39788b!important}
+.ck-copia .ck-btn,.ck-conf-btn{color:#fff!important}
+.ck-frete-opcao{background:#fff!important;color:#17364b!important}
+.ck-frete-opcao.selecionada{background:#edf5f5!important}
+@media(max-width:600px){
+ .ck-item{grid-template-columns:58px minmax(0,1fr);gap:10px!important}
+ .ck-item>img{width:58px!important;height:58px!important}
+ .ck-item__price{padding:12px}
+ .ck-item__p{font-size:20px!important}
+}
