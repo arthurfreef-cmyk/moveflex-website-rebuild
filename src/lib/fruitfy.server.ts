@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Preços em centavos, espelhando public/config.js. O servidor nunca confia no total enviado pelo navegador. */
-export const PACKAGE_PRICES: Record<string, number> = { single: 4700, pair: 7900, triple: 9900 };
+export const PACKAGE_PRICES: Record<string, number> = { single: 4700, pair: 7900, triple: 13900 };
 
 const FRUITFY_BASE = "https://api.fruitfy.io/api";
 
