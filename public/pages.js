@@ -6,16 +6,16 @@
   if(menu&&toggle){toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';menu.hidden=open;toggle.setAttribute('aria-expanded',String(!open));toggle.setAttribute('aria-label',open?'Abrir menu':'Fechar menu');});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});}
   if($('#year'))$('#year').textContent=String(new Date().getFullYear());
   function buildContactURL(data){
-    const subject='[CureFlex] '+String(data.assunto||'Atendimento')+(data.pedido?' · Pedido '+String(data.pedido).trim():'');
+    const subject='[CureKnee] '+String(data.assunto||'Atendimento')+(data.pedido?' · Pedido '+String(data.pedido).trim():'');
     const body='Nome: '+String(data.nome||'').trim()+'\nE-mail para resposta: '+String(data.email||'').trim()+'\nPedido: '+(String(data.pedido||'').trim()||'Não informado')+'\n\n'+String(data.mensagem||'').trim();
-    return 'mailto:hello@usecureflex.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    return 'mailto:hello@useCureKnee.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   }
   function buildTrackingURL(value){
     const code=String(value||'').replace(/\s+/g,'').toUpperCase();
     if(!/^[A-Z0-9-]{6,40}$/.test(code))throw new Error('Confira o código: use de 6 a 40 letras, números ou hífens.');
     return 'https://t.17track.net/pt#nums='+encodeURIComponent(code);
   }
-  window.MoveFlexSupport=Object.freeze({buildContactURL,buildTrackingURL});
+  window.CureKneeSupport=Object.freeze({buildContactURL,buildTrackingURL});
   const contact=$('#contact-form');
   if(contact)contact.addEventListener('submit',event=>{event.preventDefault();if(!contact.reportValidity())return;const data=Object.fromEntries(new FormData(contact));window.location.href=buildContactURL(data);});
   const tracking=$('#tracking-form');
