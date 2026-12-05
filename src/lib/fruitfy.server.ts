@@ -60,7 +60,7 @@ async function fruitfy(path: string, init: RequestInit = {}) {
 }
 
 export type PixResult =
-  | { ok: true; pedido: string; chave: string; total: number; pix: { copiaECola: string; qrUrl: string; expira: string | null } }
+  | { ok: true; pedido: string; chave: string; total: number; pix: { copiaECola: string; qrBase64: string; expira: string | null } }
   | { ok: false; status: number; mensagem: string };
 
 export async function createPix(input: z.infer<typeof orderSchema>): Promise<PixResult> {
