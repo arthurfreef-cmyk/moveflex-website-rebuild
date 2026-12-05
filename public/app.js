@@ -79,7 +79,11 @@
   function saveCart(lines){
     const units=[];const size=sizes[choices[0].size].label;
     lines.forEach(line=>{for(let i=0;i<line.quantity;i++)units.push({tamanho:size,lado:line.side});});
-    try{localStorage.setItem('cureknee_cart',JSON.stringify({pkg:selectedPackage.id,units}));}catch(e){}
+    try{
+      // Invalida qualquer pacote antigo guardado pelo checkout antes de salvar a nova seleção.
+      localStorage.removeItem('cureknee_ck_cart');
+      localStorage.setItem('cureknee_cart',JSON.stringify({pkg:selectedPackage.id,units,t:Date.now()}));
+    }catch(e){}
     window.dispatchEvent(new Event('mf-carrinho'));
   }
   // Origem da visita (UTM e cliques de anúncio) para o pedido: guardada por 30 dias.
