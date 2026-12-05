@@ -3,6 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#102f46">
 <title>Finalizar compra | CureFlex</title>
 <meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Revise seu pedido CureFlex, informe os dados de entrega e finalize com Pix.">
 <link rel="canonical" href="https://usemoveflex.com/checkout/">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
 <link rel="stylesheet" href="/checkout.css?v=20261205-checkout3">
@@ -38,24 +39,24 @@
     <form id="ck-form" novalidate autocomplete="on">
       <section class="ck-sec" id="s-dados" aria-labelledby="t-contato">
         <h2 id="t-contato"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg> Seus dados</h2>
-        <div class="ck-campo"><label for="f-nome">Nome completo</label><input id="f-nome" name="name" autocomplete="name" required><small class="ck-erro" id="e-f-nome"></small></div>
-        <div class="ck-campo"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required><small class="ck-erro" id="e-f-email"></small><small class="ck-nota" id="ck-consent">Usamos seu e-mail para avisos do pedido e para lembrar de uma compra não finalizada.</small></div>
+        <div class="ck-campo"><label for="f-nome">Nome completo</label><input id="f-nome" name="name" type="text" autocomplete="name" maxlength="120" autocapitalize="words" required><small class="ck-erro" id="e-f-nome"></small></div>
+        <div class="ck-campo"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" autocapitalize="off" spellcheck="false" required><small class="ck-erro" id="e-f-email"></small><small class="ck-nota" id="ck-consent">Usamos seu e-mail para avisos do pedido e para lembrar de uma compra não finalizada.</small></div>
         <div class="ck-dupla">
-          <div class="ck-campo"><label for="f-celular">Celular (WhatsApp)</label><input id="f-celular" name="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 99999-9999" required><small class="ck-erro" id="e-f-celular"></small></div>
-          <div class="ck-campo"><label for="f-cpf">CPF</label><input id="f-cpf" name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required><small class="ck-erro" id="e-f-cpf"></small></div>
+          <div class="ck-campo"><label for="f-celular">Celular (WhatsApp)</label><input id="f-celular" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="(11) 99999-9999" required><small class="ck-erro" id="e-f-celular"></small></div>
+          <div class="ck-campo"><label for="f-cpf">CPF</label><input id="f-cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00" aria-describedby="e-f-cpf" required><small class="ck-erro" id="e-f-cpf"></small></div>
         </div>
       </section>
 
       <section class="ck-sec" id="s-endereco" aria-labelledby="t-entrega">
         <h2 id="t-entrega"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg> Endereço de entrega</h2>
         <div class="ea-grid">
-          <div class="ck-campo ea-cep"><label for="f-cep">CEP</label><input id="f-cep" name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" required><small class="ck-erro" id="e-f-cep"></small><div class="ea-ajuda"><a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a><small class="ck-status" id="st-cep" aria-live="polite"></small></div></div>
+          <div class="ck-campo ea-cep"><label for="f-cep">CEP</label><input id="f-cep" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" required><small class="ck-erro" id="e-f-cep"></small><div class="ea-ajuda"><a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a><small class="ck-status" id="st-cep" aria-live="polite"></small></div></div>
           <div class="ck-campo ea-rua"><label for="f-rua">Endereço</label><input id="f-rua" name="street" autocomplete="address-line1" required><small class="ck-erro" id="e-f-rua"></small></div>
           <div class="ck-campo ea-num"><label for="f-numero">Número</label><input id="f-numero" name="number" autocomplete="off" required><small class="ck-erro" id="e-f-numero"></small></div>
           <div class="ck-campo ea-comp"><label for="f-compl">Complemento <i>(opcional)</i></label><input id="f-compl" name="complement" autocomplete="address-line2"></div>
           <div class="ck-campo ea-bairro"><label for="f-bairro">Bairro</label><input id="f-bairro" name="district" autocomplete="off" maxlength="40" required><small class="ck-erro" id="e-f-bairro"></small></div>
           <div class="ck-campo ea-cidade"><label for="f-cidade">Cidade</label><input id="f-cidade" name="city" autocomplete="address-level2" required><small class="ck-erro" id="e-f-cidade"></small></div>
-          <div class="ck-campo ea-uf"><label for="f-uf">UF</label><input id="f-uf" name="state" maxlength="2" autocomplete="address-level1" required><small class="ck-erro" id="e-f-uf"></small></div>
+          <div class="ck-campo ea-uf"><label for="f-uf">UF</label><input id="f-uf" name="state" maxlength="2" autocomplete="address-level1" autocapitalize="characters" required><small class="ck-erro" id="e-f-uf"></small></div>
         </div>
       </section>
 
@@ -116,5 +117,5 @@
 <script src="/config.js?v=20261205a"></script>
 
 <script src="/tracking.js?v=20261204b"></script>
-<script src="/checkout.js?v=20261205-checkout3"></script>
+<script src="/checkout.js?v=20261205-checkout4"></script>
 </body></html>
