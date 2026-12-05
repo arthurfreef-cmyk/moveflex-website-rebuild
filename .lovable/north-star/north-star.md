@@ -2,7 +2,7 @@
 
 # Estrela-guia
 
-Pessoas com dor no joelho recebem uma joelheira MoveFlex e se movem com mais conforto
+Pessoas com dor no joelho recebem uma joelheira CureKnee e se movem com mais conforto
 
 ## Métrica
 
