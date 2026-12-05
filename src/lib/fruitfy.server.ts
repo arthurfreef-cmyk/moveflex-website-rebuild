@@ -18,7 +18,7 @@ export function expressShipping(cep: string): number | null {
   return v % 10 === 0 ? v + 7 : v;
 }
 
-const FRUITFY_BASE = "https://api.fruitfy.io/api";
+const FRUITFY_BASE = "https://api.fruitfy.io";
 
 export const orderSchema = z.object({
   pacote: z.string(),
@@ -84,6 +84,7 @@ export async function createPix(input: z.infer<typeof orderSchema>): Promise<Pix
     method: "POST",
     body: JSON.stringify({
       name: input.cliente.nome, email: input.cliente.email, phone, cpf: input.cliente.cpf,
+      amount: value,
       items: [{ id: credentials().product, value, quantity: 1 }],
       ...(Object.keys(utm).length ? { utm } : {}),
     }),
