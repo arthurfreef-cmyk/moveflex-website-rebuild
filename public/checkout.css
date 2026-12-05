@@ -443,3 +443,67 @@ body.ck{background:#f2f5f7}
  .ck-lgpd{padding-inline:4px}
 }
 @media(prefers-reduced-motion:reduce){.ck-frete-opcao{transition:none}}
+
+
+/* Redesign visual CureFlex — checkout, preservando campos, etapas e integrações */
+:root{
+ --navy:#17364b;--navy-deep:#102b3d;--blue:#39788b;--blue-l:#edf5f5;
+ --light:#f3f7f6;--border:#dce7e5;--cream:#f8f7f1;--r:17px;
+ --green:#16805b;--green-d:#116a4b;--green-l:#e8f5ef;
+}
+body.ck{background:linear-gradient(180deg,#edf4f2 0,#f6f8f7 260px,#f6f8f7 100%);color:#17364b}
+.ck-header{background:rgba(255,255,255,.96);border-bottom:1px solid #e0e9e7;box-shadow:0 5px 22px rgba(19,53,69,.045)}
+.ck-header__in{min-height:72px}
+.ck-brand img{height:34px}
+.ck-secure{color:#1b5361}
+.ck-main{padding-top:26px}
+.ck-passos{margin-bottom:18px}
+.ck-passos li{font-size:12px;letter-spacing:.01em}
+.ck-passos li.atual span{background:#39788b;box-shadow:0 0 0 5px #dceced}
+.ck-card,.ck-sec,.ck-convidado{border:1px solid #e0e9e7;border-radius:17px;box-shadow:0 8px 26px rgba(19,53,69,.045)}
+.ck-sec{padding:20px}
+.ck-sec h2{font-size:17px;letter-spacing:-.02em;margin-bottom:16px}
+.ck-sec h2 svg{color:#39788b}
+.ck-campo{gap:7px}
+.ck-campo label,.ck-check{color:#365363;font-size:13px}
+.ck input:not([type=radio]):not([type=checkbox]),.ck select{
+ border:1px solid #cfdddc;border-radius:11px;background:#fbfdfc;color:#17364b;
+ transition:border-color .18s,box-shadow .18s,background .18s
+}
+.ck input:not([type=radio]):not([type=checkbox]):focus,.ck select:focus{
+ outline:0;border-color:#39788b;box-shadow:0 0 0 4px rgba(57,120,139,.13);background:#fff
+}
+.ck-opt{border-color:#78a9a6;background:#eff7f4;border-radius:13px}
+.ck-metodo__c{border-radius:13px;border-color:#d4e0df;min-height:68px}
+.ck-metodo input:checked+.ck-metodo__c{border-color:#39788b;background:#edf5f5;box-shadow:0 0 0 3px rgba(57,120,139,.09)}
+.ck-box{border-radius:12px;background:#f5f8f4;border:1px solid #e1e9df;line-height:1.6}
+.ck-resumo{background:#fbfdfc;border-color:#cbded9}
+.ck-resumo__topo h2{margin-bottom:0}
+.ck-item img{border:1px solid #e1e9e7}
+.ck-total{border-top-color:#dce7e5}
+.ck-total dd{color:#1e6573}
+.ck-btn{border-radius:12px;background:#16805b;box-shadow:0 8px 20px rgba(22,128,91,.17);transition:transform .18s,box-shadow .18s,background .18s}
+.ck-btn:hover{background:#116a4b;transform:translateY(-1px);box-shadow:0 11px 24px rgba(22,128,91,.22)}
+.ck-btn--leve{background:#173f53;box-shadow:none}
+.ck-btn--leve:hover{background:#102b3d}
+.ck-selos li{border-color:#e0e9e7;border-radius:13px;background:#fbfdfc}
+.ck-selo-i{background:#e8f5ef;color:#16805b}
+.ck-footer{background:#fff;border-top-color:#e0e9e7}
+.ck-footer nav a{text-decoration:none;font-weight:600}
+.ck-footer nav a:hover{text-decoration:underline}
+.ck-frete-opcao{border-radius:13px}
+.ck-frete-opcao.selecionada{border-color:#39788b;background:#edf5f5}
+@media(min-width:700px){
+ .ck-col-wrap{width:min(680px,calc(100% - 40px))}
+ .ck-main{padding-top:30px}
+ .ck-sec{padding:22px}
+}
+@media(max-width:600px){
+ .ck-header__in{min-height:64px}
+ .ck-main{padding-top:16px}
+ .ck-sec{padding:16px;border-radius:14px}
+ .ck-card{border-radius:14px}
+ .ck-passos{margin-bottom:14px}
+ .ck-btn--pagar{border-radius:13px}
+}
+@media(prefers-reduced-motion:reduce){.ck-btn{transition:none}}
