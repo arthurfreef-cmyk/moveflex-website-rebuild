@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const config = window.MOVEFLEX_CONFIG;
+  const config = window.CUREKNEE_CONFIG;
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const money = n => new Intl.NumberFormat(config.locale, {style:'currency',currency:config.currency}).format(n);
@@ -79,7 +79,7 @@
   function saveCart(lines){
     const units=[];const size=sizes[choices[0].size].label;
     lines.forEach(line=>{for(let i=0;i<line.quantity;i++)units.push({tamanho:size,lado:line.side});});
-    try{localStorage.setItem('moveflex_cart',JSON.stringify({pkg:selectedPackage.id,units}));}catch(e){}
+    try{localStorage.setItem('cureknee_cart',JSON.stringify({pkg:selectedPackage.id,units}));}catch(e){}
     window.dispatchEvent(new Event('mf-carrinho'));
   }
   // Origem da visita (UTM e cliques de anúncio) para o pedido: guardada por 30 dias.
@@ -87,7 +87,7 @@
   // Carrinho guardado no aparelho (localStorage). O pop-up do pedido é montado a partir dele, então dá para reabri-lo (ícone do topo) depois de fechar.
   function readCart(){
     try{
-      const c=JSON.parse(localStorage.getItem('moveflex_cart')||'null');
+      const c=JSON.parse(localStorage.getItem('cureknee_cart')||'null');
       const pack=c&&config.packages.find(p=>p.id===c.pkg);
       const valid=pack&&Array.isArray(c.units)&&c.units.length===pack.quantity&&c.units.every(u=>sizes.some(s=>s.label===u.tamanho)&&(u.lado==='Left'||u.lado==='Right'));
       return valid?{pack,units:c.units}:null;
@@ -118,7 +118,7 @@
     const lines=orderLines();
     saveCart(lines);
     currentTrackingOrder={value:selectedPackage.price,currency:config.currency,items:lines.map(line=>({id:'MF-'+sizes[choices[0].size].label+'-'+(line.side==='Left'?'E':'D'),quantity:line.quantity}))};
-    window.MoveFlexPixel?.addToCart(currentTrackingOrder);
+    window.CureKneePixel?.addToCart(currentTrackingOrder);
     window.location.href='/checkout/';
   });
   // Vindo de outra página pelo ícone do carrinho (/?carrinho=1): abre o pop-up e limpa o endereço.
