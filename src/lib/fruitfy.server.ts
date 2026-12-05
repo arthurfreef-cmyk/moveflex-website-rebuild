@@ -3,11 +3,28 @@ import { z } from "zod";
 /** Preços em centavos, espelhando public/config.js. O servidor nunca confia no total enviado pelo navegador. */
 export const PACKAGE_PRICES: Record<string, number> = { single: 4700, pair: 7900, triple: 13900 };
 
+/**
+ * Frete expresso em centavos, entre R$ 14,01 e R$ 19,99 e nunca com centavos redondos.
+ * Calculado a partir do CEP, então cada cliente vê o seu valor e o servidor consegue recalcular o mesmo valor ao cobrar.
+ */
+export function expressShipping(cep: string): number | null {
+  const d = cep.replace(/\D/g, "");
+  if (d.length !== 8) return null;
+  let h = 2166136261;
+  for (const ch of "cureflex-frete:" + d) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const reais = 14 + (h % 6);
+  const centavos = 1 + ((h >>> 8) % 99);
+  const v = reais * 100 + centavos;
+  return v % 10 === 0 ? v + 7 : v;
+}
+
 const FRUITFY_BASE = "https://api.fruitfy.io/api";
 
 export const orderSchema = z.object({
   pacote: z.string(),
   total: z.number().int().optional(),
+  frete: z.object({ id: z.enum(["gratis", "expresso"]) }).optional(),
+  entrega: z.object({ cep: z.string() }).passthrough().optional(),
   cliente: z.object({
     nome: z.string().trim().min(3).max(120),
     email: z.string().trim().email().max(160),
@@ -47,8 +64,15 @@ export type PixResult =
   | { ok: false; status: number; mensagem: string };
 
 export async function createPix(input: z.infer<typeof orderSchema>): Promise<PixResult> {
-  const value = PACKAGE_PRICES[input.pacote];
-  if (!value) return { ok: false, status: 400, mensagem: "Pacote inválido." };
+  const product = PACKAGE_PRICES[input.pacote];
+  if (!product) return { ok: false, status: 400, mensagem: "Pacote inválido." };
+  let shipping = 0;
+  if (input.frete?.id === "expresso") {
+    const s = expressShipping(input.entrega?.cep ?? "");
+    if (s === null) return { ok: false, status: 400, mensagem: "Informe um CEP válido." };
+    shipping = s;
+  }
+  const value = product + shipping;
   if (input.total !== undefined && input.total !== value) return { ok: false, status: 409, mensagem: "Os valores foram atualizados." };
   const utm: Record<string, string> = {};
   for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {

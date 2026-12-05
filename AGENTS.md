@@ -31,7 +31,7 @@ use the editor.
 
 ## MoveFlex site import
 - Pages are the original site's HTML in src/site/*.html, served verbatim by route GET handlers; their CSS/JS/images live in public/. Why: pixel-identical copy of the original store with its own scripts.
-- /api/* (src/routes/api/$.ts) serves the checkout itself: free shipping, no coupons, Pix via Fruitfy (src/lib/fruitfy.server.ts) using secrets FRUITFY_API_TOKEN/STORE_ID/PRODUCT_ID. Kit prices live in public/config.js and are mirrored server-side in PACKAGE_PRICES (a test keeps them equal). Fruitfy calls need a User-Agent header or Cloudflare blocks them. Why: the browser total is never trusted.
+- /api/* (src/routes/api/$.ts) serves the checkout itself: free or express shipping (express price derived from the CEP by expressShipping, recomputed server-side when charging), no coupons, Pix via Fruitfy (src/lib/fruitfy.server.ts) using secrets FRUITFY_API_TOKEN/STORE_ID/PRODUCT_ID. Kit prices live in public/config.js and are mirrored server-side in PACKAGE_PRICES (a test keeps them equal). Fruitfy calls need a User-Agent header or Cloudflare blocks them. Why: the browser total is never trusted.
 
 - Replacement media uses CDN asset pointers in src/assets; imported HTML references their returned URLs. Why: keep uploaded binaries out of the repository while preserving the original page structure.
 - Load the supplied browser-only UTMify UTMs script once through public/tracking.js, preserving its supplied attributes independently of the Meta Pixel. Why: every imported page already shares this entry point, including checkout, without changing the original HTML or adding a sales-reporting API.

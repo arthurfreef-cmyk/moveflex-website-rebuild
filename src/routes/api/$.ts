@@ -1,15 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createPix, orderSchema, orderStatus } from "@/lib/fruitfy.server";
+import { createPix, expressShipping, orderSchema, orderStatus } from "@/lib/fruitfy.server";
 
 const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 
-/** Checkout: frete grátis, sem cupons, pagamento Pix via Fruitfy. */
+/** Checkout: frete grátis ou expresso (valor por CEP), sem cupons, pagamento Pix via Fruitfy. */
 async function handle({ request, params }: { request: Request; params: { _splat?: string } }) {
   const path = "/" + (params._splat || "");
   try {
     if (request.method === "POST" && path === "/frete")
-      return json({ opcoes: [{ id: "gratis", nome: "Frete grátis", preco: 0 }] });
+    {
+      const body = (await request.json().catch(() => ({}))) as { cep?: unknown };
+      const preco = expressShipping(typeof body.cep === "string" ? body.cep : "");
+      if (preco === null) return json({ mensagem: "CEP inválido." }, 400);
+      return json({ opcoes: [{ id: "expresso", nome: "Frete expresso", preco }, { id: "gratis", nome: "Frete grátis", preco: 0 }] });
+    }
     if (request.method === "POST" && path === "/cupom") return json({ ok: false, mensagem: "Cupom inválido." });
     if (request.method === "POST" && path === "/pedidos") {
       const parsed = orderSchema.safeParse(await request.json().catch(() => null));

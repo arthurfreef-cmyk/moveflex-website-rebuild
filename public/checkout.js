@@ -270,25 +270,11 @@
     }
     cotarFrete();
   }
-  function valorFreteExpresso() {
-    const chave = 'cureflex_frete_expresso_centavos_v1';
-    try {
-      let valor = Number(localStorage.getItem(chave));
-      if (!Number.isInteger(valor) || valor < 1437 || valor > 1989) {
-        // Valor individual entre R$ 14,37 e R$ 19,89, mantido para este navegador.
-        valor = 1437 + Math.floor(Math.random() * (1989 - 1437 + 1));
-        localStorage.setItem(chave, String(valor));
-      }
-      return valor;
-    } catch (_) {
-      return 1437 + Math.floor(Math.random() * (1989 - 1437 + 1));
-    }
-  }
   function selecionarFrete(tipo) {
-    const valor = valorFreteExpresso();
+    const valor = E.valorExpresso;
     E.frete = tipo === 'gratis'
       ? { id: 'gratis', nome: 'Frete grátis', preco: 0 }
-      : { id: 'expresso-' + valor, nome: 'Frete expresso', preco: valor };
+      : { id: 'expresso', nome: 'Frete expresso', preco: valor };
     const box = $('#ck-frete');
     box.querySelectorAll('input[name="opcao-frete"]').forEach((input) => {
       input.checked = input.value === tipo;
@@ -300,7 +286,16 @@
     const cep = dig($('#f-cep').value);
     if (cep.length !== 8) { E.frete = null; recalcular(); return; }
     const box = $('#ck-frete');
-    const valor = valorFreteExpresso();
+    box.innerHTML = '<p class="ck-dica">Calculando o frete…</p>';
+    let valor;
+    try {
+      const r = await api('POST', '/frete', { cep }, 15000);
+      const ex = (r.opcoes || []).find((o) => o.id === 'expresso');
+      valor = ex ? ex.preco : null;
+    } catch (_) { valor = null; }
+    if (dig($('#f-cep').value) !== cep) return;
+    if (!valor) { box.innerHTML = '<p class="ck-dica">Não foi possível calcular o frete. Confira o CEP e tente de novo.</p>'; E.frete = null; recalcular(); return; }
+    E.valorExpresso = valor;
     box.innerHTML = `
       <label class="ck-frete-opcao selecionada">
         <input type="radio" name="opcao-frete" value="expresso" checked>
