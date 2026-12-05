@@ -102,7 +102,9 @@
     $('#rs-juros-l').hidden = !t.juros; $('#rs-juros').textContent = brl(t.juros);
     $('#rs-total').textContent = brl(t.total);
     $('#rs-parc').textContent = E.metodo === 'cartao' && parcelaEscolhida() > 1 ? parcelaEscolhida() + '× de ' + brl(plano(parcelaEscolhida(), baseSemJuros()).parcela) : '';
-    $('#ck-pagar-txt').textContent = 'COMPRAR AGORA · ' + brl(t.total);
+    $('#ck-pagar-txt').textContent = 'PAGAMENTO INDISPONÍVEL';
+    $('#ck-pagar').disabled = true;
+    $('#ck-pagar').setAttribute('aria-disabled', 'true');
   }
 
   // ---------- cupom ----------
@@ -357,6 +359,8 @@
   function carregando(on) { const b = $('#ck-pagar'); b.disabled = on; b.querySelector('.ck-giro').hidden = !on; $('#ck-pagar-txt').textContent = on ? 'Processando...' : $('#ck-pagar-txt').textContent; if (!on) recalcular(); }
   async function enviar(ev) {
     ev.preventDefault();
+    erroGeral("A finalização está temporariamente indisponível. Nenhuma cobrança foi realizada.");
+    return;
 
     if (!validaTudo()) return;
     E.enviando = true; carregando(true);
