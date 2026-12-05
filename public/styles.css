@@ -49,7 +49,7 @@
 /* Revisão final: seis tamanhos em duas linhas e navegação adaptativa. */
 .sizes{grid-template-columns:repeat(3,minmax(0,1fr))}.sizes input:focus-visible+.size-card{outline:3px solid #337dd0;outline-offset:3px}.text-button{min-height:30px;display:inline-flex;align-items:center}.size-table th:last-child,.size-table td:last-child{text-align:right}@media(min-width:801px){.mobile-nav{display:none!important}}
 
-/* Ícones Lucide: SVG local, traço uniforme e cores da MoveFlex. */
+/* Ícones Lucide: SVG local, traço uniforme e cores da CureKnee. */
 .icon{display:inline-block;flex-shrink:0;width:20px;height:20px;vertical-align:middle;overflow:visible;pointer-events:none}
 .button .icon,.header-cta .icon,.inline-link .icon{width:19px;height:19px}
 .button>span:has(>.icon),.header-cta>span:has(>.icon),.inline-link>span:has(>.icon){display:inline-flex;align-items:center;justify-content:center}
@@ -74,13 +74,13 @@
 .sizes input:checked+.size-card:after{content:'';width:10px;height:10px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23c5e2d9%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%206%209%2017l-5-5%22%20%2F%3E%3C%2Fsvg%3E") center/10px 10px no-repeat}
 @media(max-width:600px){.small-shield{width:35px;height:38px;border-radius:8px}.small-shield .icon{width:23px;height:23px}.trust-strip .container>div{gap:8px}.trust-strip .container>div>span{width:29px;height:29px;border-radius:7px}.trust-strip .icon{width:18px;height:18px}.situation-grid b .icon{width:15px;height:15px}.purchase-reassurance .icon{width:13px;height:13px}.button .icon{width:18px;height:18px}.text-button .icon{width:12px;height:12px}}
 
-/* Arte MoveFlex fornecida pelo cliente, exibida por inteiro. */
-.tech-product-moveflex{aspect-ratio:1;background:#f5f6f7}.tech-product-moveflex>img{display:block;width:100%;height:100%;object-fit:contain}
+/* Arte CureKnee fornecida pelo cliente, exibida por inteiro. */
+.tech-product-cureknee{aspect-ratio:1;background:#f5f6f7}.tech-product-cureknee>img{display:block;width:100%;height:100%;object-fit:contain}
 
-/* Foto MoveFlex da seção de apoio, sem cortes ou sobreposições. */
-.support-visual-moveflex{aspect-ratio:1;overflow:hidden}.support-visual-moveflex>img{display:block;width:100%;height:100%;object-fit:contain}
+/* Foto CureKnee da seção de apoio, sem cortes ou sobreposições. */
+.support-visual-cureknee{aspect-ratio:1;overflow:hidden}.support-visual-cureknee>img{display:block;width:100%;height:100%;object-fit:contain}
 
-/* Galeria MoveFlex com cinco artes completas na ordem enviada. */
+/* Galeria CureKnee com cinco artes completas na ordem enviada. */
 .gallery-main.product-gallery{aspect-ratio:1;background:#f5f6f7}
 .product-gallery .gallery-slide>img{position:static;display:block;width:100%;height:100%;object-fit:contain;transform:none;clip-path:none}
 .gallery-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;font-size:11px;color:var(--muted)}
@@ -94,7 +94,7 @@
 .order-image>img{position:static;width:100%;height:100%;max-width:100%;object-fit:contain}
 @media(max-width:600px){.gallery-thumbs{gap:7px;max-width:none}.gallery-controls{font-size:10px}.gallery-controls .gallery-arrow{width:32px;height:32px}}
 
-/* Logo oficial MoveFlex, horizontal e com transparência. */
+/* Logo oficial CureKnee, horizontal e com transparência. */
 .brand{width:172px;line-height:0}.brand>img{display:block;width:100%;height:auto}.footer-brand .brand{width:172px}@media(max-width:800px){.brand{width:150px}}@media(max-width:600px){.footer-brand .brand{width:155px}}
 
 /* Seis tamanhos em uma linha: aproximadamente 70% menos área por opção. */
@@ -147,7 +147,7 @@
 .order-dialog #checkout-link{margin-top:18px}.order-dialog>.fine-print{font-size:10px;text-align:center;margin-top:12px}
 @media(max-width:360px){.order-table{font-size:11px}.order-table td{padding-inline:3px}.order-table th{padding-inline:3px;font-size:9px}.order-total-row strong{font-size:23px}}
 
-/* Três artes de instruções MoveFlex exibidas inteiras. */
+/* Três artes de instruções CureKnee exibidas inteiras. */
 .step-image{aspect-ratio:1;background:#fff}.step-image img{position:static;display:block;width:100%;height:100%;max-width:100%;object-fit:contain;transform:none}
 @media(max-width:600px){.steps>article{display:block}.step-image{width:100%;aspect-ratio:1}.step-image img{position:static;width:100%;height:100%;max-width:100%;object-fit:contain}.step-description{margin-top:16px}}
 
@@ -239,7 +239,7 @@
 /* alvos de rolagem focados por programação (ex.: #tamanhos ao abrir/atualizar com o link do menu): sem contorno azul; botões e campos continuam com contorno no teclado */
 [tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}
 
-/* topo da loja: carrinho e conta (no lugar do botão "Escolher minha MoveFlex") */
+/* topo da loja: carrinho e conta (no lugar do botão "Escolher minha CureKnee") */
 .hdr-icons{display:flex;align-items:center;gap:4px;margin-left:auto}
 .hdr-ic{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--navy);background:none;border:0;cursor:pointer;transition:background .15s}
 .hdr-ic:hover{background:#eef3f6}
@@ -314,13 +314,13 @@
  .cp-rast{flex-direction:column;align-items:flex-start;gap:3px}
 }
 
-/* Wordmark da identidade CureFlex */
+/* Wordmark da identidade CureKnee */
 .brand-wordmark{display:block;width:100%;font-size:25px;font-weight:850;line-height:1;letter-spacing:-.065em;color:#102f46;white-space:nowrap}.footer-brand .brand-wordmark{font-size:25px}@media(max-width:600px){.brand-wordmark,.footer-brand .brand-wordmark{font-size:23px}}
 
 .brand-logo{display:block;height:34px;width:auto;max-width:100%}@media(max-width:600px){.brand-logo{height:30px}}
 
 
-/* CureFlex — refinamento mobile-first para telas pequenas */
+/* CureKnee — refinamento mobile-first para telas pequenas */
 @media(max-width:800px){
  html{scroll-padding-top:78px;overflow-x:clip}
  body{font-size:15px;overflow-x:clip}
