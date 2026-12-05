@@ -814,3 +814,10 @@ main{background:transparent!important}
  .mobile-nav{background:#e5eee8!important}
  .sticky-buy{background:rgba(226,238,230,.98)!important}
 }
+
+
+/* Aviso transparente de pagamento exclusivo via Pix */
+.pix-only-note{margin:10px 0 0;padding:11px 13px;border:1px solid #a9cdb8;border-radius:10px;background:#dcebe2;color:#174c39;font-size:12px;line-height:1.55;text-align:center}
+.pix-only-note strong{display:block;color:#116a4b;font-size:13px}
+.pix-only-note--modal{margin-top:12px}
+@media(max-width:700px){.pix-only-note{font-size:11px;padding:10px 11px}.pix-only-note strong{font-size:12px}}
