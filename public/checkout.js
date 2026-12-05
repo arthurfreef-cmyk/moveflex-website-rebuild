@@ -64,7 +64,7 @@
   function desenharResumo() {
     const p = pacoteAtual();
     $('#rs-pacote').textContent = p.titulo;
-    $('#rs-preco').textContent = brl(p.preco);
+    $('#rs-preco').textContent = brl(p.preco); $('#rs-preco').setAttribute('aria-label', 'Preço do kit: ' + brl(p.preco));
     $('#rs-itens').innerHTML = E.units.map((u) => `<li>1× Tam. ${esc(u.tamanho)} · ${LADOS[u.lado]}</li>`).join('');
   }
 
