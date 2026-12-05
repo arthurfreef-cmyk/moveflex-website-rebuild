@@ -360,6 +360,7 @@
   function carregando(on) { const b = $('#ck-pagar'); b.disabled = on; b.querySelector('.ck-giro').hidden = !on; $('#ck-pagar-txt').textContent = on ? 'Processando...' : $('#ck-pagar-txt').textContent; if (!on) recalcular(); }
   async function enviar(ev) {
     ev.preventDefault();
+    if (E.enviando) return;
     if (!validaTudo()) return;
     E.enviando = true; carregando(true);
     if (!E.idem) {   // tentativa nova de pagamento (o clique repetido da mesma tentativa não conta de novo)
@@ -381,7 +382,9 @@
       E.enviando = false; carregando(false);
       if (e.http && e.http < 500 && e.http !== 408) E.idem = null;
       if (e.http === 409) { erroGeral('Os valores foram atualizados. Confira o total e tente de novo.'); recalcular(); return; }
-      erroGeral(e.message && !/tempo esgotado|Failed to fetch|NetworkError|HTTP/.test(e.message) ? e.message : 'Não foi possível concluir agora. Nada foi cobrado. Tente novamente em instantes ou pague com Pix.');
+      erroGeral(e.message && !/tempo esgotado|Failed to fetch|NetworkError|HTTP/.test(e.message)
+        ? e.message
+        : 'Não foi possível confirmar a solicitação. Aguarde alguns instantes e confira se o pedido foi criado antes de tentar novamente. Se precisar, fale com nosso atendimento.');
     }
   }
 
@@ -465,7 +468,25 @@
       <p>Valor: <b>${brl(r.total)}</b> · Expira em <span class="ck-tempo" id="pix-tempo"></span></p>
       <p style="font-size:13px">Assim que o pagamento for aprovado, esta tela confirma o seu pedido automaticamente.</p>${comoPagarHtml(r.total)}`);
     ligarComoPagar();
-    $('#pix-copiar').addEventListener('click', () => { const i = $('#pix-codigo'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).catch(() => document.execCommand('copy')); $('#pix-copiar').textContent = 'Copiado!'; setTimeout(() => ($('#pix-copiar').textContent = 'Copiar'), 1800); });
+    $('#pix-copiar').addEventListener('click', async () => {
+      const input = $('#pix-codigo'), botao = $('#pix-copiar');
+      let copiado = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(input.value);
+          copiado = true;
+        } else {
+          input.focus(); input.select(); input.setSelectionRange(0, input.value.length);
+          copiado = document.execCommand('copy');
+        }
+      } catch (_) {
+        input.focus(); input.select(); input.setSelectionRange(0, input.value.length);
+        try { copiado = document.execCommand('copy'); } catch (_) { copiado = false; }
+      }
+      botao.textContent = copiado ? 'Copiado!' : 'Selecione e copie';
+      botao.setAttribute('aria-live', 'polite');
+      if (copiado) setTimeout(() => { botao.textContent = 'Copiar'; }, 2200);
+    });
     const expiraEm = r.pix.expiraEm ? Date.now() + Number(r.pix.expiraEm) * 1000
       : r.pix.expira ? Date.parse(r.pix.expira) : NaN;
     let seg = Number.isFinite(expiraEm) ? Math.max(0, Math.floor((expiraEm - Date.now()) / 1000)) : 1800;
@@ -532,8 +553,24 @@
   }
 
   // ---------- início ----------
-  function salvarForm() { try { const o = {}; idsBase.concat(['f-compl']).forEach((i) => (o[i] = $('#' + i).value)); sessionStorage.setItem(CHAVE_FORM, JSON.stringify(o)); } catch (e) { /* ok */ } }
-  function restaurarForm() { try { const o = JSON.parse(sessionStorage.getItem(CHAVE_FORM) || 'null'); if (o) Object.keys(o).forEach((i) => { if ($('#' + i)) $('#' + i).value = o[i]; }); } catch (e) { /* ok */ } }
+  function salvarForm() {
+    try {
+      const o = {};
+      idsBase.concat(['f-compl']).forEach((i) => { const el = $('#' + i); if (el) o[i] = el.value; });
+      sessionStorage.setItem(CHAVE_FORM, JSON.stringify(o));
+    } catch (e) { /* armazenamento indisponível: não interrompe a compra */ }
+  }
+  function restaurarForm() {
+    try {
+      const o = JSON.parse(sessionStorage.getItem(CHAVE_FORM) || 'null');
+      if (!o || typeof o !== 'object') return;
+      Object.keys(o).forEach((i) => { if ($('#' + i) && typeof o[i] === 'string') $('#' + i).value = o[i]; });
+      $('#f-cpf').value = maskCpf($('#f-cpf').value);
+      $('#f-celular').value = maskTel($('#f-celular').value);
+      $('#f-cep').value = maskCep($('#f-cep').value);
+      $('#f-uf').value = $('#f-uf').value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
+    } catch (e) { /* armazenamento indisponível: segue normalmente */ }
+  }
   function ligar() {
     $('#ck-ir-entrega').addEventListener('click', () => irParaEtapa(2));
     const mascara = (id, fn) => $('#' + id).addEventListener('input', () => { const el = $('#' + id), v = fn(el.value); if (v !== el.value) el.value = v; });
@@ -546,7 +583,14 @@
     $('#ck-cupom-ok').addEventListener('click', aplicarCupom);
     $('#f-cupom').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupom(); } });
     $('#ck-form').addEventListener('submit', enviar);
-    ['f-email', 'f-nome', 'f-celular', 'f-cpf', 'f-cep', 'f-numero', 'f-compl'].forEach((id) => { const el = $('#' + id); if (el) { el.addEventListener('blur', capturar); el.addEventListener('change', capturar); } });
+    idsBase.concat(['f-compl']).forEach((id) => {
+      const el = $('#' + id);
+      if (!el) return;
+      el.addEventListener('input', salvarForm);
+      el.addEventListener('change', salvarForm);
+      el.addEventListener('blur', capturar);
+    });
+    window.addEventListener('pagehide', salvarForm);
     $('#ano').textContent = String(new Date().getFullYear());
   }
   // Link do e-mail (?r=): restaura o carrinho, preenche e-mail/nome e aplica o cupom que veio no e-mail
