@@ -1,9 +1,9 @@
-/* CureFlex · checkout responsivo com pagamento Pix via API do servidor. */
+/* CureKnee · checkout responsivo com pagamento Pix via API do servidor. */
 (() => {
   'use strict';
-  const CFG = window.MOVEFLEX_CONFIG;
+  const CFG = window.CUREKNEE_CONFIG;
   if (!CFG || !Array.isArray(CFG.packages) || !CFG.packages.length) {
-    console.error('[CureFlex checkout] Configuração de pacotes ausente ou inválida.');
+    console.error('[CureKnee checkout] Configuração de pacotes ausente ou inválida.');
     const vazio = document.querySelector('#ck-vazio');
     if (vazio) { vazio.hidden = false; vazio.querySelector('h1').textContent = 'Não foi possível carregar os produtos'; }
     return;
@@ -13,7 +13,7 @@
 
   const TAMANHOS = [['P', '45 a 65 kg'], ['M', '65 a 85 kg'], ['G', '85 a 105 kg'], ['GG', '105 a 125 kg']];
   const LADOS = { Left: 'Esquerdo', Right: 'Direito' };
-  const CHAVE_CARRINHO = 'moveflex_cart', CHAVE_CHECKOUT = 'moveflex_ck_cart', CHAVE_FORM = 'moveflex_ck_form', VALIDADE_CARRINHO = 3 * 3600 * 1000;   // CARRINHO = o da loja; CHECKOUT = a cópia que o checkout guarda quando a pessoa vai pagar
+  const CHAVE_CARRINHO = 'cureknee_cart', CHAVE_CHECKOUT = 'cureknee_ck_cart', CHAVE_FORM = 'cureknee_ck_form', VALIDADE_CARRINHO = 3 * 3600 * 1000;   // CARRINHO = o da loja; CHECKOUT = a cópia que o checkout guarda quando a pessoa vai pagar
   const brl = (c) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(c / 100);
   const dig = (s) => String(s || '').replace(/\D/g, '');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -74,7 +74,7 @@
   // ---------- rastreamento (Pixel + API de Conversões, em /tracking.js). Nunca pode atrapalhar a compra. ----------
   const skuUnidade = (u) => 'MF-' + u.tamanho + '-' + (u.lado === 'Left' ? 'E' : 'D');   // mesmo SKU do servidor (catalogo.php) e da landing
   function pedidoRastreio(centavos) { const m = {}; E.units.forEach((u) => { const k = skuUnidade(u); m[k] = (m[k] || 0) + 1; }); return { value: Math.round(centavos) / 100, currency: 'BRL', items: Object.keys(m).map((id) => ({ id, quantity: m[id] })) }; }
-  function rastrear(fn) { try { if (window.MoveFlexPixel) fn(window.MoveFlexPixel); } catch (e) { /* ok */ } }
+  function rastrear(fn) { try { if (window.CureKneePixel) fn(window.CureKneePixel); } catch (e) { /* ok */ } }
   function plano(n, base) {
     const T = E.taxas;
     if (n <= T.semJurosAte || !T.taxas[n]) return { n, parcela: Math.ceil(base / n), total: base, juros: 0 };
@@ -518,7 +518,7 @@
     const pk = pacoteAtual(), desc = descontoCupom(), frete = E.frete ? E.frete.preco : 0, juros = Math.max(0, r.total - baseSemJuros());
     const nome = ($('#f-nome').value.trim().split(/\s+/)[0] || '').toLowerCase(); const nomeB = nome.charAt(0).toUpperCase() + nome.slice(1);
     const grupos = []; E.units.forEach((u) => { const g = grupos.find((x) => x.t === u.tamanho && x.l === u.lado); if (g) g.n++; else grupos.push({ t: u.tamanho, l: u.lado, n: 1 }); });
-    const itens = grupos.map((g) => `<div class="ck-conf-item"><img src="/assets/moveflex-produto-1.jpg" alt="" width="56" height="56"><div><b>Joelheira Cureknee</b><small>Tamanho ${esc(g.t)} · ${LADOS[g.l]} · ${g.n} un.</small></div></div>`).join('');
+    const itens = grupos.map((g) => `<div class="ck-conf-item"><img src="/assets/cureknee-produto-1.jpg" alt="" width="56" height="56"><div><b>Joelheira CureKnee</b><small>Tamanho ${esc(g.t)} · ${LADOS[g.l]} · ${g.n} un.</small></div></div>`).join('');
     const par = E.metodo === 'cartao' ? parcelaEscolhida() : 1;
     const pagto = E.metodo === 'pix' ? 'Pix' : 'Cartão de crédito, ' + par + 'x de ' + brl(Math.ceil(r.total / par));
     const val = (id) => $('#' + id).value.trim(), cep = dig(val('f-cep')).replace(/^(\d{5})(\d{3})$/, '$1-$2');
@@ -528,7 +528,7 @@
     try { localStorage.removeItem(CHAVE_CARRINHO); localStorage.removeItem(CHAVE_CHECKOUT); sessionStorage.removeItem(CHAVE_FORM); } catch (e) { /* ok */ }
     final(`
       <div class="ck-card ck-conf-hero"><div class="ck-selo" aria-hidden="true">✓</div><span class="ck-conf-chip">PEDIDO ${esc(r.pedido)} · ${new Date().toLocaleDateString('pt-BR')}</span>
-        <h2>Pedido confirmado!</h2><p>Obrigado pela compra${nomeB ? ', <b>' + esc(nomeB) + '</b>' : ''}! O pagamento foi aprovado e já estamos preparando a sua Cureknee.</p></div>
+        <h2>Pedido confirmado!</h2><p>Obrigado pela compra${nomeB ? ', <b>' + esc(nomeB) + '</b>' : ''}! O pagamento foi aprovado e já estamos preparando a sua CureKnee.</p></div>
       <div class="ck-card ck-conf-card"><h3>Resumo do pedido</h3>${itens}
         <div class="ck-conf-tab">${linha('Produtos', brl(pk.preco))}${desc > 0 ? linha('Desconto (cupom)', '– ' + brl(desc)) : ''}${juros > 0 ? linha('Juros do parcelamento', brl(juros)) : ''}${linha('Frete', frete === 0 ? 'Grátis' : brl(frete), frete === 0 ? 'gr' : '')}<div class="tot"><span>Total pago</span><span>${brl(r.total)}</span></div></div>
         <p class="ck-conf-txt"><b>Pagamento:</b> ${esc(pagto)}</p></div>
