@@ -365,3 +365,17 @@ body.ck{background:#f2f5f7}
   .ck-btn--pagar{min-height:58px}
 }
 @media(prefers-reduced-motion:reduce){.ck-btn--pagar{transition:none}}
+
+
+/* Acessibilidade e estados de validação do formulário */
+.ck-campo input.inv{border-color:#c84b43!important;background:#fffafa}
+.ck-campo input.ok{border-color:#4b9b72!important}
+.ck-campo input:focus-visible,.ck-btn:focus-visible,.ck-link:focus-visible{outline:3px solid rgba(52,103,139,.28);outline-offset:2px}
+.ck-erro{display:block;min-height:0;color:#b42318;font-size:12px;line-height:1.35}
+.ck-erro:empty{display:none}
+.ck-campo small.ck-nota{line-height:1.45}
+.ck-btn:disabled{cursor:not-allowed}
+@media(max-width:480px){
+  .ck-campo input{font-size:16px!important}
+  .ck-sec h2{line-height:1.3}
+}
