@@ -460,3 +460,9 @@
  #side-field .kit-side-card small{font-size:10px;line-height:1.3}
  .purchase-button{width:100%;justify-content:center}
 }
+
+
+/* Faixa de destaque CureKnee */
+.announcement{min-height:40px;padding:9px 16px;justify-content:center;text-align:center;background:#c62828;color:#fff;font-size:11px;font-weight:800;letter-spacing:.055em;line-height:1.35}
+.announcement>span:first-child{display:block}
+@media(max-width:800px){.announcement{min-height:38px;padding:8px 12px;font-size:10px;letter-spacing:.025em}.announcement>span:first-child{display:block}.announcement-guarantee{display:none}}
