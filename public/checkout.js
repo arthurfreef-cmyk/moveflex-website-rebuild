@@ -1,4 +1,4 @@
-/* CureFlex · checkout visual temporário sem integração de pagamento ou servidor externo. */
+/* CureFlex · checkout responsivo com pagamento Pix via API do servidor. */
 (() => {
   'use strict';
   const CFG = window.MOVEFLEX_CONFIG;
@@ -20,7 +20,7 @@
   const pacotes = CFG.packages.map((p) => ({ id: p.id, qtd: p.quantity, titulo: p.title, sub: p.subtitle, preco: Math.round(p.price * 100), comparar: Math.round(p.comparePrice * 100), badge: p.badge }));
   const E = { pkg: null, units: [], metodo: 'pix', frete: null, cupom: null, taxas: { mdr: 0, taxas: {}, maxParcelas: 1, parcelaMinima: 500, semJurosAte: 1 }, enviando: false, idem: null, poll: [], tick: [], gw: null, opcoes: [], opcoesBase: null, pedindoBase: null, ip: null, tokPend: null };
 
-  // Integrações externas removidas. Nenhuma chamada de rede para pedidos, frete, CEP, cupons ou pagamentos.
+  // Chamadas de API passam pelo servidor; credenciais de pagamento nunca ficam no navegador.
   async function api(metodo, caminho, corpo, ms) {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 20000);
     try {
@@ -466,7 +466,15 @@
       <p style="font-size:13px">Assim que o pagamento for aprovado, esta tela confirma o seu pedido automaticamente.</p>${comoPagarHtml(r.total)}`);
     ligarComoPagar();
     $('#pix-copiar').addEventListener('click', () => { const i = $('#pix-codigo'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).catch(() => document.execCommand('copy')); $('#pix-copiar').textContent = 'Copiado!'; setTimeout(() => ($('#pix-copiar').textContent = 'Copiar'), 1800); });
-    let seg = r.pix.expiraEm || 1800; const tempo = () => { const m = Math.floor(seg / 60), s = seg % 60; $('#pix-tempo').textContent = m + ':' + String(s).padStart(2, '0'); if (seg-- <= 0) { limpar(); telaPixExpirado(); } };
+    const expiraEm = r.pix.expiraEm ? Date.now() + Number(r.pix.expiraEm) * 1000
+      : r.pix.expira ? Date.parse(r.pix.expira) : NaN;
+    let seg = Number.isFinite(expiraEm) ? Math.max(0, Math.floor((expiraEm - Date.now()) / 1000)) : 1800;
+    const tempo = () => {
+      const m = Math.floor(seg / 60), s = seg % 60;
+      $('#pix-tempo').textContent = m + ':' + String(s).padStart(2, '0');
+      if (seg <= 0) { limpar(); telaPixExpirado(); return; }
+      seg--;
+    };
     tempo(); E.tick.push(setInterval(tempo, 1000));
     acompanhar(r, () => telaPixExpirado());
   }
