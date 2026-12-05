@@ -39,9 +39,14 @@
   }
   function lerCarrinho() {
     try {
-      let c = JSON.parse(localStorage.getItem(CHAVE_CHECKOUT) || 'null');
-      if (c && !(Date.now() - (c.t || 0) < VALIDADE_CARRINHO)) { localStorage.removeItem(CHAVE_CHECKOUT); c = null; }   // cópia velha (mais de 3 h): some
-      if (!c) c = JSON.parse(localStorage.getItem(CHAVE_CARRINHO) || 'null');                                          // veio sem passar pelo botão da loja: usa o carrinho do site
+      // A seleção recém-feita na loja sempre vence uma cópia antiga do checkout.
+      let c = JSON.parse(localStorage.getItem(CHAVE_CARRINHO) || 'null');
+      if (!c) c = JSON.parse(localStorage.getItem(CHAVE_CHECKOUT) || 'null');
+      if (c && !(Date.now() - (c.t || 0) < VALIDADE_CARRINHO)) {
+        localStorage.removeItem(CHAVE_CHECKOUT);
+        localStorage.removeItem(CHAVE_CARRINHO);
+        c = null;
+      }
       const p = c && pacotes.find((x) => x.id === c.pkg);
       if (p && Array.isArray(c.units) && c.units.length === p.qtd && c.units.every((u) => TAMANHOS.some((t) => t[0] === u.tamanho) && LADOS[u.lado])) {
         E.pkg = p.id; E.units = c.units.map((u) => ({ tamanho: u.tamanho, lado: u.lado }));
