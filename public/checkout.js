@@ -204,32 +204,35 @@
     if (limpar && el.classList.contains('trav')) el.value = '';     // só apaga o que veio do CEP anterior; o que a pessoa digitou fica
     el.readOnly = false; el.classList.remove('trav'); el.removeAttribute('aria-readonly'); el.removeAttribute('title');
   }
-  let cepConsultando = false;
+  let cepRequestId = 0, cepController = null;
   async function buscarCep() {
     const cep = dig($('#f-cep').value);
-    if (cep.length !== 8 || cepConsultando || E.cepAtual === cep && E.cepConsultado === cep) return;
+    if (cep.length !== 8 || E.cepAtual === cep && E.cepConsultado === cep) return;
+    if (cepController) cepController.abort();
+    const requestId = ++cepRequestId;
     if (E.cepAtual && E.cepAtual !== cep) {
       CAMPOS_CEP.forEach((id) => { destravar(id, false); $('#' + id).value = ''; });
       E.cepConsultado = null;
     }
     E.cepAtual = cep;
-    cotarFrete(); // cotação independente do preenchimento do endereço: roda em paralelo e reduz a espera
+    cotarFrete(); // calcula em paralelo à busca do endereço
     const st = $('#st-cep');
     st.className = 'ck-status';
     st.textContent = 'Consultando CEP…';
-    cepConsultando = true;
     const controller = new AbortController();
+    cepController = controller;
     const timeout = setTimeout(() => controller.abort(), 9000);
     try {
       let endereco = null;
-      // ViaCEP como fonte principal; BrasilAPI como alternativa em caso de indisponibilidade.
+      // ViaCEP como fonte principal; BrasilAPI também cobre CEPs que o ViaCEP não localiza.
       try {
         const response = await fetch('https://viacep.com.br/ws/' + cep + '/json/', {
           method: 'GET', headers: { Accept: 'application/json' }, signal: controller.signal
         });
         if (!response.ok) throw new Error('Falha ao consultar ViaCEP');
         const data = await response.json();
-        if (!data.erro) endereco = {
+        if (data.erro) throw new Error('CEP não localizado no ViaCEP');
+        endereco = {
           rua: data.logradouro || '', bairro: data.bairro || '',
           cidade: data.localidade || '', uf: data.uf || ''
         };
@@ -246,7 +249,7 @@
           };
         }
       }
-      if (E.cepAtual !== cep || dig($('#f-cep').value) !== cep) return;
+      if (requestId !== cepRequestId || E.cepAtual !== cep || dig($('#f-cep').value) !== cep) return;
       if (!endereco || !(endereco.cidade && endereco.uf)) {
         CAMPOS_CEP.forEach((id) => destravar(id, true));
         E.cepConsultado = cep;
@@ -267,16 +270,16 @@
       salvarForm();
       (faltou.length ? $('#' + faltou[0]) : $('#f-numero')).focus({ preventScroll: true });
     } catch (error) {
-      if (E.cepAtual === cep) {
+      if (requestId === cepRequestId && E.cepAtual === cep) {
         st.className = 'ck-status';
         st.textContent = controller.signal.aborted
           ? 'A consulta demorou demais. Tente novamente ou preencha o endereço manualmente.'
           : 'Não foi possível consultar o CEP. Preencha o endereço manualmente.';
+        E.cepConsultado = null;
       }
-      E.cepConsultado = null;
     } finally {
       clearTimeout(timeout);
-      cepConsultando = false;
+      if (requestId === cepRequestId) cepController = null;
     }
   }
   function selecionarFrete(tipo) {
@@ -600,7 +603,7 @@
     $('#f-bairro').addEventListener('input', () => { if ($('#f-bairro').value.length > 40) $('#f-bairro').value = $('#f-bairro').value.slice(0, 40); });
     $('#f-uf').addEventListener('input', () => { $('#f-uf').value = $('#f-uf').value.toUpperCase().replace(/[^A-Z]/g, ''); });
     Object.keys(REGRAS).forEach((id) => { const el = $('#' + id); if (!el) return; el.addEventListener('blur', () => { if (el.value) valida(id, true); }); el.addEventListener('input', () => { if (el.classList.contains('inv')) valida(id, true); salvarForm(); }); });
-    $('#f-cep').addEventListener('input', () => { if (dig($('#f-cep').value).length === 8) buscarCep(); else { E.cepAtual = null; E.cepConsultado = null; CAMPOS_CEP.forEach((i) => destravar(i, true)); $('#st-cep').textContent = ''; E.frete = null; $('#ck-frete').innerHTML = '<p class="ck-dica">Informe o CEP para ver o prazo de entrega.</p>'; recalcular(); } });
+    $('#f-cep').addEventListener('input', () => { if (dig($('#f-cep').value).length === 8) buscarCep(); else { cepRequestId++; if (cepController) { cepController.abort(); cepController = null; } E.cepAtual = null; E.cepConsultado = null; CAMPOS_CEP.forEach((i) => destravar(i, true)); $('#st-cep').textContent = ''; E.frete = null; $('#ck-frete').innerHTML = '<p class="ck-dica">Informe o CEP para ver o prazo de entrega.</p>'; recalcular(); } });
     document.querySelectorAll('input[name=metodo]').forEach((i) => i.addEventListener('change', () => escolherMetodo('pix')));
     // Cupons não estão disponíveis nesta página; sua ausência não pode interromper o pagamento.
     $('#ck-cupom-ok')?.addEventListener('click', aplicarCupom);
