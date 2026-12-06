@@ -3,13 +3,11 @@
   'use strict';
   // Arquivos abertos pelo Finder não enviam tráfego de desenvolvimento à Meta.
   if(!['http:','https:'].includes(window.location.protocol))return;
-  // Configuração do arquivo UTMify enviado, sem a camada de ofuscação.
-  // Independente do Pixel: carrega uma única vez em cada página, incluindo o checkout.
-  // Pixel de atribuição UTMify (pixelId decodificado do snippet fornecido).
-  // Mantém o carregamento único e separado do script de captura de UTMs.
+  // Pixel UTMify atualizado conforme o snippet fornecido.
+  // Carrega uma única vez em cada página, incluindo o checkout.
   const utmifyPixelUrl='https://cdn.utmify.com.br/scripts/pixel/pixel.js';
   if(!document.querySelector('script[src="'+utmifyPixelUrl+'"]')){
-    window.pixelId='6b12eb778ce879866babfb4a';
+    window.pixelId='6b14ae5832b6590095628129';
     const pixelScript=document.createElement('script');
     pixelScript.src=utmifyPixelUrl;
     pixelScript.async=true;
@@ -75,7 +73,7 @@
   function addPaymentInfo(order,user){const data=payload(order);if(!data)return;track('AddPaymentInfo',data,user);}
   // Pedido CONFIRMADO como pago (só chamar nesse momento). Mesmo event_id do servidor => a Meta conta uma venda só.
   function purchase(order,pedido){
-    const data=payload(order);if(!data||!/^MF-\d+$/.test(String(pedido)))return;
+    const data=payload(order);if(!data||!/^MF-\\d+$/.test(String(pedido)))return;
     const id='purchase_'+pedido,k='mf_pc:'+id;if(store('l',k))return;store('l',k,'1');
     data.order_id=String(pedido);
     try{window.fbq('track','Purchase',data,{eventID:id});}catch(e){/* ok */}
