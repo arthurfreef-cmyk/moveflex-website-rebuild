@@ -73,7 +73,7 @@
   function addPaymentInfo(order,user){const data=payload(order);if(!data)return;track('AddPaymentInfo',data,user);}
   // Pedido CONFIRMADO como pago (só chamar nesse momento). Mesmo event_id do servidor => a Meta conta uma venda só.
   function purchase(order,pedido){
-    const data=payload(order);if(!data||!/^MF-\\d+$/.test(String(pedido)))return;
+    const data=payload(order);if(!data||!/^MF-\d+$/.test(String(pedido)))return;
     const id='purchase_'+pedido,k='mf_pc:'+id;if(store('l',k))return;store('l',k,'1');
     data.order_id=String(pedido);
     try{window.fbq('track','Purchase',data,{eventID:id});}catch(e){/* ok */}
