@@ -467,7 +467,7 @@
     $('#ck-boutros').addEventListener('change', (e) => { if (e.target.value) escolher(e.target.value, true); });
   }
   function telaPix(r) {
-    const img = r.pix.qrBase64 ? 'data:image/png;base64,' + r.pix.qrBase64 : r.pix.qrUrl || '';
+    const img = r.pix.qrBase64 ? 'data:' + (r.pix.qrMime === 'image/svg+xml' ? 'image/svg+xml' : 'image/png') + ';base64,' + r.pix.qrBase64 : r.pix.qrUrl || '';
     final(`<span class="ck-pedidonum">PEDIDO ${esc(r.pedido)}</span><h2>Falta pouco! Pague com Pix</h2><p>Abra o app do seu banco, escolha <b>Pix</b> e pague pelo QR Code ou pelo código copia e cola.</p>
       ${img ? `<img class="ck-qr" src="${esc(img)}" alt="QR Code do Pix" width="210" height="210">` : ''}
       <div class="ck-copia"><input type="text" readonly id="pix-codigo" value="${esc(r.pix.copiaECola)}" aria-label="Código Pix copia e cola"><button type="button" class="ck-btn ck-btn--leve" id="pix-copiar">Copiar</button></div>

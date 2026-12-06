@@ -60,7 +60,7 @@ async function fruitfy(path: string, init: RequestInit = {}) {
 }
 
 export type PixResult =
-  | { ok: true; pedido: string; chave: string; total: number; pix: { copiaECola: string; qrBase64: string; expira: string | null } }
+  | { ok: true; pedido: string; chave: string; total: number; pix: { copiaECola: string; qrBase64: string; qrMime: string; expira: string | null } }
   | { ok: false; status: number; mensagem: string };
 
 export async function createPix(input: z.infer<typeof orderSchema>): Promise<PixResult> {
@@ -96,7 +96,10 @@ export async function createPix(input: z.infer<typeof orderSchema>): Promise<Pix
     const first = errs ? Object.values(errs)[0]?.[0] : undefined;
     return { ok: false, status: status === 422 ? 422 : 502, mensagem: first || "Não foi possível gerar o Pix agora. Tente novamente." };
   }
-  return { ok: true, pedido: d.order_id, chave: d.order_id, total: value, pix: { copiaECola: d.pix.code, qrBase64: String(d.pix.qr_code_base64 || "").replace(/^data:image\/[^;]+;base64,/, ""), expira: d.pix.expires_at ?? null } };
+  const qrBase64 = String(d.pix.qr_code_base64 || "").replace(/^data:image\/[^;]+;base64,/, "");
+  // A Fruitfy fornece SVG em base64; identificá-lo como PNG impede sua exibição.
+  const qrMime = /^(PD94bW|PHN2Z)/.test(qrBase64) ? "image/svg+xml" : "image/png";
+  return { ok: true, pedido: d.order_id, chave: d.order_id, total: value, pix: { copiaECola: d.pix.code, qrBase64, qrMime, expira: d.pix.expires_at ?? null } };
 }
 
 export async function orderStatus(id: string): Promise<string> {
