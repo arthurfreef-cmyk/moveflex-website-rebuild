@@ -398,13 +398,21 @@
   function final(htmlTxt, tipo) { $('#ck-conteudo').hidden = true; const f = $('#ck-final'); f.hidden = false; f.className = tipo === 'conf' ? 'ck-conf' : 'ck-card ck-finalbox'; f.innerHTML = htmlTxt; marcarEtapa(tipo === 'conf' ? 2 : 1); window.scrollTo({ top: 0, behavior: 'smooth' }); f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
   function limpar() { E.poll.concat(E.tick).forEach(clearInterval); E.poll = []; E.tick = []; }
   function acompanhar(r, aoDecidir) {
-    let n = 0; E.poll.forEach(clearInterval); E.poll = [];
-    E.poll.push(setInterval(() => {
+    let n = 0, consultando = false;
+    E.poll.forEach(clearInterval); E.poll = [];
+    E.poll.push(setInterval(async () => {
+      if (consultando) return;
+      consultando = true;
       n++;
-      api('GET', `/pedidos/${encodeURIComponent(r.pedido)}/status?k=${encodeURIComponent(r.chave)}`, null, 15000).then((s) => {
-        if (s.status === 'pago') { telaConfirmado(r); } else if (['recusado', 'expirado', 'cancelado', 'falhou'].includes(s.status)) { limpar(); aoDecidir(s); }
-      }).catch(() => {});
-      if (n > 200) E.poll.forEach(clearInterval);
+      try {
+        const s = await api('GET', `/pedidos/${encodeURIComponent(r.pedido)}/status?k=${encodeURIComponent(r.chave)}`, null, 12000);
+        if (s.status === 'pago') { limpar(); telaConfirmado(r); return; }
+        if (['recusado', 'expirado', 'cancelado', 'falhou'].includes(s.status)) { limpar(); aoDecidir(s); return; }
+      } catch (_) {
+        // Falha momentânea de consulta não interrompe a tela nem a próxima tentativa.
+      } finally { consultando = false; }
+      // Mantém a verificação durante a validade usual do Pix (30 min), sem sobrepor requisições.
+      if (n >= 600) { limpar(); const aviso = $('#pix-status'); if (aviso) aviso.textContent = 'Não conseguimos atualizar o status agora. Se já pagou, aguarde a confirmação por e-mail.'; }
     }, 3000));
   }
   function voltarAoForm(msg) { $('#ck-final').hidden = true; irParaEtapa(2); if (msg) erroGeral(msg); }
@@ -468,11 +476,20 @@
   }
   function telaPix(r) {
     const img = r.pix.qrBase64 ? 'data:' + (r.pix.qrMime === 'image/svg+xml' ? 'image/svg+xml' : 'image/png') + ';base64,' + r.pix.qrBase64 : r.pix.qrUrl || '';
-    final(`<span class="ck-pedidonum">PEDIDO ${esc(r.pedido)}</span><h2>Falta pouco! Pague com Pix</h2><p>Abra o app do seu banco, escolha <b>Pix</b> e pague pelo QR Code ou pelo código copia e cola.</p>
-      ${img ? `<img class="ck-qr" src="${esc(img)}" alt="QR Code do Pix" width="210" height="210">` : ''}
-      <div class="ck-copia"><input type="text" readonly id="pix-codigo" value="${esc(r.pix.copiaECola)}" aria-label="Código Pix copia e cola"><button type="button" class="ck-btn ck-btn--leve" id="pix-copiar">Copiar</button></div>
-      <p>Valor: <b>${brl(r.total)}</b> · Expira em <span class="ck-tempo" id="pix-tempo"></span></p>
-      <p style="font-size:13px">Assim que o pagamento for aprovado, esta tela confirma o seu pedido automaticamente.</p>${comoPagarHtml(r.total)}`);
+    final(`<section class="ck-pix-modal" aria-labelledby="ck-pix-title">
+      <div class="ck-pix-top"><span class="ck-pix-mark" aria-hidden="true">✓</span><span class="ck-pix-label">PAGAMENTO VIA PIX</span></div>
+      <h2 id="ck-pix-title">Seu Pix está pronto</h2>
+      <p class="ck-pix-intro">Escaneie o QR Code com o aplicativo do seu banco ou copie o código Pix abaixo.</p>
+      <div class="ck-pix-total"><span>Valor a pagar</span><strong>${brl(r.total)}</strong></div>
+      ${img ? `<div class="ck-pix-qrwrap"><img class="ck-qr" src="${esc(img)}" alt="QR Code para pagamento Pix" width="230" height="230"></div>` : '<p class="ck-pix-noqr">Use o código Pix copia e cola abaixo para concluir o pagamento.</p>'}
+      <div class="ck-pix-copytitle">Pix copia e cola</div>
+      <div class="ck-copia"><input type="text" readonly id="pix-codigo" value="${esc(r.pix.copiaECola)}" aria-label="Código Pix copia e cola"><button type="button" class="ck-btn ck-btn--leve" id="pix-copiar">Copiar código</button></div>
+      <p class="ck-pix-help">Abra o app do banco, escolha Pix, selecione “Copia e Cola” e cole o código.</p>
+      <div class="ck-pix-expiry">Código válido por <strong class="ck-tempo" id="pix-tempo"></strong></div>
+      <p class="ck-pix-status" id="pix-status" role="status" aria-live="polite"><span class="ck-pix-dot"></span>Aguardando a confirmação do pagamento…</p>
+      <p class="ck-pix-foot">Esta tela será atualizada automaticamente assim que o pagamento for confirmado.</p>
+      ${comoPagarHtml(r.total)}
+    </section>`);
     ligarComoPagar();
     $('#pix-copiar').addEventListener('click', async () => {
       const input = $('#pix-codigo'), botao = $('#pix-copiar');
@@ -489,9 +506,9 @@
         input.focus(); input.select(); input.setSelectionRange(0, input.value.length);
         try { copiado = document.execCommand('copy'); } catch (_) { copiado = false; }
       }
-      botao.textContent = copiado ? 'Copiado!' : 'Selecione e copie';
+      botao.textContent = copiado ? 'Código copiado!' : 'Selecione e copie';
       botao.setAttribute('aria-live', 'polite');
-      if (copiado) setTimeout(() => { botao.textContent = 'Copiar'; }, 2200);
+      if (copiado) setTimeout(() => { botao.textContent = 'Copiar código'; }, 2200);
     });
     const expiraEm = r.pix.expiraEm ? Date.now() + Number(r.pix.expiraEm) * 1000
       : r.pix.expira ? Date.parse(r.pix.expira) : NaN;
