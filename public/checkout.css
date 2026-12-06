@@ -643,3 +643,28 @@ body.ck{
 /* Aviso destacado: checkout aceita exclusivamente Pix */
 .ck-pix-only{margin:0 0 12px;padding:13px 15px;border:1px solid #a9cdb8;border-radius:12px;background:#e2f0e7;color:#174c39;font-size:13px;line-height:1.55}
 .ck-pix-only strong{display:block;color:#116a4b;font-size:14px;margin-bottom:2px}
+
+
+/* ===== Pix: tela de pagamento simplificada e orientada à conclusão ===== */
+.ck-pix-modal{width:100%;max-width:560px;margin:0 auto;text-align:center}
+.ck-pix-top{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto 12px}
+.ck-pix-mark{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#e5f5ed;color:#16734a;font-size:15px;font-weight:900}
+.ck-pix-label{font-size:11px;font-weight:800;letter-spacing:.12em;color:#267451}
+.ck-pix-modal h2{font-size:26px!important;line-height:1.2;margin:0 0 9px!important;color:#183c32}
+.ck-pix-intro{max-width:410px;margin:0 auto 18px!important;color:#56666a!important}
+.ck-pix-total{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;margin:0 auto 18px;border:1px solid #dce9e2;border-radius:14px;background:#f5faf7;text-align:left}
+.ck-pix-total span{font-size:14px;color:#53645d}.ck-pix-total strong{font-size:25px;color:#173f32;font-variant-numeric:tabular-nums}
+.ck-pix-qrwrap{display:grid;place-items:center;width:max-content;max-width:100%;margin:0 auto 15px;padding:10px;border:1px solid #e1e9e4;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(20,55,40,.06)}
+.ck-pix-modal .ck-qr{width:min(230px,65vw);height:auto;aspect-ratio:1;object-fit:contain;margin:0;border:0;padding:0}
+.ck-pix-noqr{padding:14px;border-radius:12px;background:#fff8e8;color:#785b22!important}
+.ck-pix-copytitle{text-align:left;font-size:13px;font-weight:800;color:#29473b;margin:8px 0 6px}
+.ck-pix-modal .ck-copia{margin:0;align-items:stretch}
+.ck-pix-modal .ck-copia input{min-width:0;flex:1;background:#f8faf9;border-color:#dbe5df;font-size:12px!important}
+.ck-pix-modal .ck-copia .ck-btn{min-width:132px;min-height:48px;font-weight:800}
+.ck-pix-help{font-size:12.5px!important;text-align:left;color:#65746c!important;margin:7px 0 14px!important}
+.ck-pix-expiry{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;background:#f2f5f3;color:#58665e;font-size:12px}
+.ck-pix-expiry strong{font-variant-numeric:tabular-nums;color:#263e32}
+.ck-pix-status{display:flex;justify-content:center;align-items:center;gap:8px;margin:15px 0 5px!important;font-size:13px!important;font-weight:700;color:#285b43!important}
+.ck-pix-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#d69a27;box-shadow:0 0 0 4px rgba(214,154,39,.12)}
+.ck-pix-foot{font-size:12px!important;color:#718078!important;margin:0 auto 14px!important}
+@media(max-width:420px){.ck-pix-modal h2{font-size:23px!important}.ck-pix-total{padding:13px 14px}.ck-pix-total strong{font-size:23px}.ck-pix-modal .ck-copia{flex-direction:column}.ck-pix-modal .ck-copia .ck-btn{width:100%}}
