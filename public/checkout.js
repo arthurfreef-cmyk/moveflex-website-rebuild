@@ -585,8 +585,9 @@
     Object.keys(REGRAS).forEach((id) => { const el = $('#' + id); if (!el) return; el.addEventListener('blur', () => { if (el.value) valida(id, true); }); el.addEventListener('input', () => { if (el.classList.contains('inv')) valida(id, true); salvarForm(); }); });
     $('#f-cep').addEventListener('input', () => { if (dig($('#f-cep').value).length === 8) buscarCep(); else { E.cepAtual = null; E.cepConsultado = null; CAMPOS_CEP.forEach((i) => destravar(i, true)); $('#st-cep').textContent = ''; E.frete = null; $('#ck-frete').innerHTML = '<p class="ck-dica">Informe o CEP para ver o prazo de entrega.</p>'; recalcular(); } });
     document.querySelectorAll('input[name=metodo]').forEach((i) => i.addEventListener('change', () => escolherMetodo('pix')));
-    $('#ck-cupom-ok').addEventListener('click', aplicarCupom);
-    $('#f-cupom').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupom(); } });
+    // Cupons não estão disponíveis nesta página; sua ausência não pode interromper o pagamento.
+    $('#ck-cupom-ok')?.addEventListener('click', aplicarCupom);
+    $('#f-cupom')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupom(); } });
     $('#ck-form').addEventListener('submit', enviar);
     idsBase.concat(['f-compl']).forEach((id) => {
       const el = $('#' + id);

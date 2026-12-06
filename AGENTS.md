@@ -34,4 +34,5 @@ use the editor.
 - /api/* (src/routes/api/$.ts) serves the checkout itself: free or express shipping (express price derived from the CEP by expressShipping, recomputed server-side when charging), no coupons, Pix via Fruitfy (src/lib/fruitfy.server.ts) using secrets FRUITFY_API_TOKEN/STORE_ID/PRODUCT_ID. Kit prices live in public/config.js and are mirrored server-side in PACKAGE_PRICES (a test keeps them equal). Fruitfy calls need a User-Agent header or Cloudflare blocks them. Why: the browser total is never trusted.
 
 - Replacement media uses CDN asset pointers in src/assets; imported HTML references their returned URLs. Why: keep uploaded binaries out of the repository while preserving the original page structure.
+- Fruitfy requests use https://api.fruitfy.io/api as their base URL. Why: charge and order endpoints without the /api prefix return 404.
 - Load the supplied browser-only UTMify UTMs script once through public/tracking.js, preserving its supplied attributes independently of the Meta Pixel. Why: every imported page already shares this entry point, including checkout, without changing the original HTML or adding a sales-reporting API.

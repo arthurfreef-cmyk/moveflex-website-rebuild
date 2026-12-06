@@ -18,7 +18,7 @@ export function expressShipping(cep: string): number | null {
   return v % 10 === 0 ? v + 7 : v;
 }
 
-const FRUITFY_BASE = "https://api.fruitfy.io";
+const FRUITFY_BASE = "https://api.fruitfy.io/api";
 
 export const orderSchema = z.object({
   pacote: z.string(),
