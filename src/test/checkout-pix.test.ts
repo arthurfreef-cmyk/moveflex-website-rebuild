@@ -15,6 +15,7 @@ describe("inicialização do pagamento Pix", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     const form = document.getElementById("ck-form");
     if (!form) throw new Error("Formulário de pagamento ausente");
+    expect(document.getElementById("ck-pagar")).not.toBeDisabled();
     const event = new Event("submit", { bubbles: true, cancelable: true });
     form.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);

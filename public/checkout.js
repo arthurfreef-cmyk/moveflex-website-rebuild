@@ -65,7 +65,7 @@
     $('#ck-conteudo').hidden = n !== 1;
     $('#ck-final').hidden = true;
     marcarEtapa(n);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   }
   function desenharResumo() {
     const p = pacoteAtual();
@@ -104,12 +104,13 @@
     const t = totais();
     $('#rs-sub').textContent = brl(t.sub);
     $('#rs-desc-l').hidden = !t.desc; $('#rs-desc').textContent = '− ' + brl(t.desc);
-    $('#rs-frete').innerHTML = t.frete == null ? 'Informe o CEP' : t.frete === 0 ? '<span class="ck-verde">Grátis</span>' : brl(t.frete);
+    $('#rs-frete').innerHTML = t.frete == null ? 'Calculado após o CEP' : t.frete === 0 ? '<span class="ck-verde">Grátis</span>' : brl(t.frete);
     $('#rs-juros-l').hidden = !t.juros; $('#rs-juros').textContent = brl(t.juros);
     $('#rs-total').textContent = brl(t.total);
     $('#rs-parc').textContent = E.metodo === 'cartao' && parcelaEscolhida() > 1 ? parcelaEscolhida() + '× de ' + brl(plano(parcelaEscolhida(), baseSemJuros()).parcela) : '';
-    $('#ck-pagar-txt').textContent = 'COMPRAR AGORA';
-    const pronto = !!E.frete && !E.enviando;
+    $('#ck-pagar-txt').textContent = 'GERAR PIX · ' + brl(t.total);
+    // O botão permanece clicável para orientar a validação; enviar() ainda exige todos os dados e o frete.
+    const pronto = !E.enviando;
     $('#ck-pagar').disabled = !pronto;
     $('#ck-pagar').setAttribute('aria-disabled', String(!pronto));
   }
