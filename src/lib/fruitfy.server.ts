@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Preços em centavos, espelhando public/config.js. O servidor nunca confia no total enviado pelo navegador. */
-export const PACKAGE_PRICES: Record<string, number> = { single: 4700, pair: 7900, triple: 13900 };
+export const PACKAGE_PRICES: Record<string, number> = { single: 3700, pair: 7900 };
 
 /**
  * Frete expresso em centavos, entre R$ 14,01 e R$ 19,99 e nunca com centavos redondos.
