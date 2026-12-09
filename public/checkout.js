@@ -32,7 +32,8 @@
   }
 
   // ---------- carrinho ----------
-  const pacoteAtual = () => pacotes.find((p) => p.id === E.pkg);\n  const precoProduto = () => E.downsell && E.pkg === 'single' ? 2490 : pacoteAtual().preco;
+  const pacoteAtual = () => pacotes.find((p) => p.id === E.pkg);
+  const precoProduto = () => E.downsell && E.pkg === 'single' ? 2490 : pacoteAtual().preco;
   function ladosPadrao(qtd, primeiro) {
     if (qtd === 1) return [primeiro || 'Left'];
     const a = []; for (let i = 0; i < qtd; i++) a.push(i < qtd / 2 ? 'Left' : 'Right'); return a;
@@ -677,7 +678,8 @@
     // Cupons não estão disponíveis nesta página; sua ausência não pode interromper o pagamento.
     $('#ck-cupom-ok')?.addEventListener('click', aplicarCupom);
     $('#f-cupom')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupom(); } });
-    $('#ck-form').addEventListener('submit', enviar);\n    ligarDownsell();
+    $('#ck-form').addEventListener('submit', enviar);
+    ligarDownsell();
     idsBase.concat(['f-compl']).forEach((id) => {
       const el = $('#' + id);
       if (!el) return;
