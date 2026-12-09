@@ -845,3 +845,24 @@ body.ck{
   .ck-item>.ck-item__p{grid-column:2;grid-row:2;padding-top:0;font-size:17px!important}
 }
 @media(prefers-reduced-motion:reduce){.ck-btn--pagar{transition:none}}
+
+
+/* Oferta de saída com downsell */
+body.ck-exit-aberto{overflow:hidden}
+.ck-exit{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px}
+.ck-exit__fundo{position:absolute;inset:0;background:rgba(7,24,36,.72);backdrop-filter:blur(3px)}
+.ck-exit__card{position:relative;width:min(100%,440px);padding:30px 22px 22px;border-radius:18px;background:#fff;text-align:center;box-shadow:0 22px 70px rgba(0,0,0,.28);animation:ck-exit-in .2s ease-out}
+.ck-exit__fechar{position:absolute;right:12px;top:8px;border:0;background:transparent;color:#64748b;font-size:28px;line-height:1;cursor:pointer;padding:6px}
+.ck-exit__tag{display:inline-block;padding:5px 11px;border-radius:99px;background:#fff1e9;color:#bd4b22;font-size:11px;font-weight:800;letter-spacing:.06em}
+.ck-exit__card h2{margin:13px 0 8px;font-size:23px;line-height:1.2}
+.ck-exit__card p{color:#53636e;font-size:14px}
+.ck-exit__preco{display:flex;justify-content:center;align-items:center;gap:12px;margin:13px 0 2px}
+.ck-exit__preco del{color:#89959c;font-size:16px}
+.ck-exit__preco strong{color:#15803d;font-size:34px;letter-spacing:-.04em}
+.ck-exit__nota{margin:0 0 17px;font-size:12px!important}
+.ck-exit__aceitar{width:100%;min-height:56px;font-size:15px}
+.ck-exit__recusar{display:block;width:100%;margin-top:12px;padding:10px;border:0;background:transparent;color:#6b7780;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+.ck-downsell-aviso{margin-top:12px;padding:10px 12px;border-radius:10px;background:#e6f3ea;color:#166534;font-size:13px;font-weight:700}
+@keyframes ck-exit-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.ck-exit{padding:14px}.ck-exit__card{padding:28px 18px 18px}.ck-exit__card h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.ck-exit__card{animation:none}}
