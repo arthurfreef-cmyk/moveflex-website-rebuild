@@ -108,7 +108,7 @@
     $('#rs-juros-l').hidden = !t.juros; $('#rs-juros').textContent = brl(t.juros);
     $('#rs-total').textContent = brl(t.total);
     $('#rs-parc').textContent = E.metodo === 'cartao' && parcelaEscolhida() > 1 ? parcelaEscolhida() + '× de ' + brl(plano(parcelaEscolhida(), baseSemJuros()).parcela) : '';
-    $('#ck-pagar-txt').textContent = 'GERAR PIX · ' + brl(t.total);
+    $('#ck-pagar-txt').textContent = 'COMPRAR AGORA';
     // O botão permanece clicável para orientar a validação; enviar() ainda exige todos os dados e o frete.
     const pronto = !E.enviando;
     $('#ck-pagar').disabled = !pronto;
