@@ -51,14 +51,14 @@
       }
       const p = c && pacotes.find((x) => x.id === c.pkg);
       if (p && Array.isArray(c.units) && c.units.length === p.qtd && c.units.every((u) => TAMANHOS.some((t) => t[0] === u.tamanho) && LADOS[u.lado])) {
-        E.pkg = p.id; E.units = c.units.map((u) => ({ tamanho: u.tamanho, lado: u.lado }));
-        try { localStorage.setItem(CHAVE_CHECKOUT, JSON.stringify({ pkg: E.pkg, units: E.units, t: c.t || Date.now() })); localStorage.removeItem(CHAVE_CARRINHO); } catch (e) { /* ok */ }   // o carrinho passa a viver só no checkout
+        E.pkg = p.id; E.units = c.units.map((u) => ({ tamanho: u.tamanho, lado: u.lado })); E.downsell = c.downsell === true && p.id === 'single';
+        try { localStorage.setItem(CHAVE_CHECKOUT, JSON.stringify({ pkg: E.pkg, units: E.units, downsell: E.downsell, t: c.t || Date.now() })); localStorage.removeItem(CHAVE_CARRINHO); } catch (e) { /* ok */ }   // o carrinho passa a viver só no checkout
         return true;
       }
     } catch (e) { /* sem carrinho */ }
     return false;
   }
-  function salvarCarrinho() { try { localStorage.setItem(CHAVE_CHECKOUT, JSON.stringify({ pkg: E.pkg, units: E.units, t: Date.now() })); } catch (e) { /* ok */ } }
+  function salvarCarrinho() { try { localStorage.setItem(CHAVE_CHECKOUT, JSON.stringify({ pkg: E.pkg, units: E.units, downsell: E.downsell, t: Date.now() })); } catch (e) { /* ok */ } }
   function marcarEtapa(n) {
     $$('#ck-passos li').forEach((li, i) => { li.classList.toggle('atual', i + 1 === n); li.classList.toggle('feito', i + 1 < n); const sp = li.querySelector('span'); if (sp) sp.textContent = i + 1 < n ? '✓' : String(i + 1); });
   }
