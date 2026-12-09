@@ -285,6 +285,7 @@
           ? 'A consulta demorou demais. Tente novamente ou preencha o endereço manualmente.'
           : 'Não foi possível consultar o CEP. Preencha o endereço manualmente.';
         E.cepConsultado = null;
+        exibirEnderecoManual();
       }
     } finally {
       clearTimeout(timeout);
