@@ -18,7 +18,7 @@
   const dig = (s) => String(s || '').replace(/\D/g, '');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pacotes = CFG.packages.map((p) => ({ id: p.id, qtd: p.quantity, titulo: p.title, sub: p.subtitle, preco: Math.round(p.price * 100), comparar: Math.round(p.comparePrice * 100), badge: p.badge }));
-  const E = { pkg: null, units: [], metodo: 'pix', frete: null, cupom: null, taxas: { mdr: 0, taxas: {}, maxParcelas: 1, parcelaMinima: 500, semJurosAte: 1 }, enviando: false, idem: null, poll: [], tick: [], gw: null, opcoes: [], opcoesBase: null, pedindoBase: null, ip: null, tokPend: null };
+  const E = { pkg: null, units: [], downsell: false, exitShown: false, metodo: 'pix', frete: null, cupom: null, taxas: { mdr: 0, taxas: {}, maxParcelas: 1, parcelaMinima: 500, semJurosAte: 1 }, enviando: false, idem: null, poll: [], tick: [], gw: null, opcoes: [], opcoesBase: null, pedindoBase: null, ip: null, tokPend: null };
 
   // Chamadas de API passam pelo servidor; credenciais de pagamento nunca ficam no navegador.
   async function api(metodo, caminho, corpo, ms) {
@@ -32,7 +32,7 @@
   }
 
   // ---------- carrinho ----------
-  const pacoteAtual = () => pacotes.find((p) => p.id === E.pkg);
+  const pacoteAtual = () => pacotes.find((p) => p.id === E.pkg);\n  const precoProduto = () => E.downsell && E.pkg === 'single' ? 2490 : pacoteAtual().preco;
   function ladosPadrao(qtd, primeiro) {
     if (qtd === 1) return [primeiro || 'Left'];
     const a = []; for (let i = 0; i < qtd; i++) a.push(i < qtd / 2 ? 'Left' : 'Right'); return a;
@@ -70,7 +70,7 @@
   function desenharResumo() {
     const p = pacoteAtual();
     $('#rs-pacote').textContent = p.titulo;
-    const precoKit = brl(p.preco);
+    const precoKit = brl(precoProduto());
     const precoEl = $('#rs-preco');
     precoEl.textContent = precoKit;
     precoEl.setAttribute('aria-label', 'Preço do kit: ' + precoKit);
@@ -82,7 +82,7 @@
 
   // ---------- totais ----------
   const descontoCupom = () => (E.cupom ? Math.min(E.cupom.desconto, pacoteAtual().preco - 100) : 0);
-  const baseSemJuros = () => pacoteAtual().preco - descontoCupom() + (E.frete ? E.frete.preco : 0);
+  const baseSemJuros = () => precoProduto() - descontoCupom() + (E.frete ? E.frete.preco : 0);
   // ---------- rastreamento (Pixel + API de Conversões, em /tracking.js). Nunca pode atrapalhar a compra. ----------
   const skuUnidade = (u) => 'MF-' + u.tamanho + '-' + (u.lado === 'Left' ? 'E' : 'D');   // mesmo SKU do servidor (catalogo.php) e da landing
   function pedidoRastreio(centavos) { const m = {}; E.units.forEach((u) => { const k = skuUnidade(u); m[k] = (m[k] || 0) + 1; }); return { value: Math.round(centavos) / 100, currency: 'BRL', items: Object.keys(m).map((id) => ({ id, quantity: m[id] })) }; }
@@ -94,7 +94,7 @@
     return { n, parcela, total: parcela * n, juros: parcela * n - base };
   }
   const parcelaEscolhida = () => (E.metodo === 'cartao' && $('#f-parcelas').value ? +$('#f-parcelas').value : 1);
-  function totais() { const base = baseSemJuros(); const juros = E.metodo === 'cartao' ? plano(parcelaEscolhida(), base).juros : 0; return { sub: pacoteAtual().preco, desc: descontoCupom(), frete: E.frete ? E.frete.preco : null, juros, total: base + juros }; }
+  function totais() { const base = baseSemJuros(); const juros = E.metodo === 'cartao' ? plano(parcelaEscolhida(), base).juros : 0; return { sub: precoProduto(), desc: descontoCupom(), frete: E.frete ? E.frete.preco : null, juros, total: base + juros }; }
   function desenharParcelas() { /* Somente Pix está disponível; não há campos de cartão. */ }
   function notaJuros() { /* Pix não possui parcelamento. */ }
   async function carregarParcelas() { /* Parcelamento indisponível no checkout atual. */ }
@@ -373,9 +373,64 @@
       cliente: { nome: $('#f-nome').value.trim(), email: $('#f-email').value.trim().toLowerCase(), celular: dig($('#f-celular').value), cpf: dig($('#f-cpf').value) },
       entrega: { cep: dig($('#f-cep').value), rua: $('#f-rua').value.trim(), numero: $('#f-numero').value.trim(), complemento: $('#f-compl').value.trim(), bairro: $('#f-bairro').value.trim(), cidade: $('#f-cidade').value.trim(), uf: $('#f-uf').value.trim().toUpperCase() },
       frete: { id: E.frete.id }, pacote: E.pkg, unidades: E.units.map((u) => ({ tamanho: u.tamanho, lado: u.lado })),
-      cupom: E.cupom ? E.cupom.codigo : null, metodo: E.metodo, parcelas: parcelaEscolhida(), idem: E.idem, total: t.total,
+      cupom: E.cupom ? E.cupom.codigo : null, downsell: E.downsell, metodo: E.metodo, parcelas: parcelaEscolhida(), idem: E.idem, total: t.total,
       ip: E.ip || undefined, atribuicao: atribuicao(), ids: { fbp: cookie('_fbp'), fbc: cookie('_fbc'), ga: cookie('_ga') }, pagina: location.href.split('?')[0]
     };
+  }
+  function abrirDownsell() {
+    const modal = $('#ck-exit');
+    if (!modal || modal.hidden || E.exitShown || E.enviando || $('#ck-conteudo').hidden) return;
+    E.exitShown = true;
+    modal.hidden = false;
+    document.body.classList.add('ck-exit-aberto');
+    $('#ck-exit-fechar').focus();
+  }
+  function fecharDownsell() {
+    const modal = $('#ck-exit');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove('ck-exit-aberto');
+  }
+  function aceitarDownsell() {
+    const single = pacotes.find((p) => p.id === 'single');
+    if (!single) return fecharDownsell();
+    E.pkg = 'single';
+    E.units = [E.units[0] || ladosPadrao(1)[0]].map((u) => typeof u === 'string' ? { tamanho: 'M', lado: u } : u);
+    E.downsell = true;
+    E.cupom = null;
+    $('#f-cupom').value = '';
+    salvarCarrinho();
+    desenharResumo();
+    recalcular();
+    fecharDownsell();
+    const aviso = document.createElement('p');
+    aviso.className = 'ck-downsell-aviso';
+    aviso.textContent = 'Desconto especial aplicado: 1 unidade por R$ 24,90.';
+    const resumo = $('#s-resumo');
+    resumo.querySelector('.ck-downsell-aviso')?.remove();
+    resumo.appendChild(aviso);
+    resumo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function ligarDownsell() {
+    const fechar = () => fecharDownsell();
+    $('#ck-exit-fechar').addEventListener('click', fechar);
+    $('#ck-exit-recusar').addEventListener('click', fechar);
+    $('#ck-exit').querySelector('[data-exit-close]').addEventListener('click', fechar);
+    $('#ck-exit-aceitar').addEventListener('click', aceitarDownsell);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#ck-exit').hidden) fechar(); });
+    document.addEventListener('mouseout', (e) => {
+      if (e.clientY <= 0 && e.relatedTarget == null && !E.exitShown) abrirDownsell();
+    });
+    // Em celulares, a primeira ação de voltar oferece a condição especial.
+    try {
+      history.pushState({ ckExitGuard: true }, '', location.href);
+      window.addEventListener('popstate', () => {
+        if (!E.exitShown) {
+          abrirDownsell();
+          history.pushState({ ckExitGuard: true }, '', location.href);
+        }
+      });
+    } catch (_) { /* navegação continua normalmente se o histórico não estiver disponível */ }
   }
   function erroGeral(msg) { if (msg) window.__lovableEvents?.track?.('project.checkout_erro', { mensagem: String(msg).slice(0, 80) }); const el = $('#ck-erro-geral'); el.textContent = msg || ''; el.hidden = !msg; if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   function carregando(on) { const b = $('#ck-pagar'); b.disabled = on; b.querySelector('.ck-giro').hidden = !on; $('#ck-pagar-txt').textContent = on ? 'Gerando Pix...' : $('#ck-pagar-txt').textContent; if (!on) recalcular(); }
@@ -622,7 +677,7 @@
     // Cupons não estão disponíveis nesta página; sua ausência não pode interromper o pagamento.
     $('#ck-cupom-ok')?.addEventListener('click', aplicarCupom);
     $('#f-cupom')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupom(); } });
-    $('#ck-form').addEventListener('submit', enviar);
+    $('#ck-form').addEventListener('submit', enviar);\n    ligarDownsell();
     idsBase.concat(['f-compl']).forEach((id) => {
       const el = $('#' + id);
       if (!el) return;
