@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
 <link rel="preconnect" href="https://viacep.com.br" crossorigin>
 <link rel="preconnect" href="https://brasilapi.com.br" crossorigin>
-<link rel="stylesheet" href="/checkout.css?v=20261209-cta-fixo">
+<link rel="stylesheet" href="/checkout.css?v=20261209-downsell">
 </head>
 <body class="ck">
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1667663018230672&amp;ev=PageView&amp;noscript=1"></noscript>
@@ -86,7 +86,20 @@
         </div>
       </section>
 
-      <div class="ck-finalizar">
+      <div class="ck-exit" id="ck-exit" hidden>
+  <div class="ck-exit__fundo" data-exit-close></div>
+  <section class="ck-exit__card" role="dialog" aria-modal="true" aria-labelledby="ck-exit-title" aria-describedby="ck-exit-desc">
+    <button type="button" class="ck-exit__fechar" id="ck-exit-fechar" aria-label="Fechar oferta">×</button>
+    <span class="ck-exit__tag">OFERTA ESPECIAL</span>
+    <h2 id="ck-exit-title">Espere! Temos uma condição especial para você</h2>
+    <p id="ck-exit-desc">Finalize agora com 1 unidade da CureFlex por apenas:</p>
+    <div class="ck-exit__preco"><del>R$ 27,00</del><strong>R$ 24,90</strong></div>
+    <p class="ck-exit__nota">Desconto aplicado automaticamente ao seu pedido.</p>
+    <button type="button" class="ck-btn ck-exit__aceitar" id="ck-exit-aceitar">QUERO APROVEITAR POR R$ 24,90</button>
+    <button type="button" class="ck-exit__recusar" id="ck-exit-recusar">Não, obrigado. Continuar sem desconto</button>
+  </section>
+</div>
+<div class="ck-finalizar">
         <div class="ck-erro-geral" id="ck-erro-geral" role="alert" hidden></div>
         <button type="submit" class="ck-btn ck-btn--pagar" id="ck-pagar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="ck-pagar-txt">COMPRAR AGORA</span><span class="ck-giro" aria-hidden="true" hidden></span></button>
         <p class="ck-finalizar__nota">O QR Code e o código copia e cola aparecem na próxima tela.</p>
@@ -112,5 +125,5 @@
 
 <script src="/config.js?v=20261209-precos"></script>
 <script src="/tracking.js?v=20261204b"></script>
-<script src="/checkout.js?v=20261209-cta-fixo"></script>
+<script src="/checkout.js?v=20261209-downsell"></script>
 </body></html>
