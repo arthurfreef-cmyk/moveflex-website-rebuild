@@ -2,6 +2,7 @@ import { z } from "zod";
 
 /** Preços em centavos, espelhando public/config.js. O servidor nunca confia no total enviado pelo navegador. */
 export const PACKAGE_PRICES: Record<string, number> = { single: 2700, pair: 6700 };
+export const DOWNSELL_SINGLE_PRICE = 2490;
 
 /**
  * Frete expresso em centavos, entre R$ 14,01 e R$ 19,99 e nunca com centavos redondos.
@@ -65,7 +66,8 @@ export type PixResult =
   | { ok: false; status: number; mensagem: string };
 
 export async function createPix(input: z.infer<typeof orderSchema>): Promise<PixResult> {
-  const product = PACKAGE_PRICES[input.pacote];
+  const regularProduct = PACKAGE_PRICES[input.pacote];
+  const product = input.downsell === true && input.pacote === "single" ? DOWNSELL_SINGLE_PRICE : regularProduct;
   if (!product) return { ok: false, status: 400, mensagem: "Pacote inválido." };
   let shipping = 0;
   if (input.frete?.id === "expresso") {
