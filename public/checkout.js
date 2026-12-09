@@ -187,6 +187,7 @@
     const ids = idsBase; let primeiro = null;
     ids.forEach((id) => { if (!valida(id, true) && !primeiro) primeiro = id; });
     if (!primeiro && !E.frete) { erroGeral('Informe o CEP para calcular a entrega.'); primeiro = 'f-cep'; }
+    if (primeiro) window.__lovableEvents?.track?.('project.checkout_bloqueado', { campo: primeiro });
     if (primeiro) { $('#' + primeiro).scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#' + primeiro).focus({ preventScroll: true }); return false; }
     return true;
   }
@@ -376,7 +377,7 @@
       ip: E.ip || undefined, atribuicao: atribuicao(), ids: { fbp: cookie('_fbp'), fbc: cookie('_fbc'), ga: cookie('_ga') }, pagina: location.href.split('?')[0]
     };
   }
-  function erroGeral(msg) { const el = $('#ck-erro-geral'); el.textContent = msg || ''; el.hidden = !msg; if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function erroGeral(msg) { if (msg) window.__lovableEvents?.track?.('project.checkout_erro', { mensagem: String(msg).slice(0, 80) }); const el = $('#ck-erro-geral'); el.textContent = msg || ''; el.hidden = !msg; if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   function carregando(on) { const b = $('#ck-pagar'); b.disabled = on; b.querySelector('.ck-giro').hidden = !on; $('#ck-pagar-txt').textContent = on ? 'Gerando Pix...' : $('#ck-pagar-txt').textContent; if (!on) recalcular(); }
   async function enviar(ev) {
     ev.preventDefault();
@@ -489,6 +490,7 @@
     $('#ck-boutros').addEventListener('change', (e) => { if (e.target.value) escolher(e.target.value, true); });
   }
   function telaPix(r) {
+    window.__lovableEvents?.track?.('project.pix_gerado', { total_centavos: Math.round(Number(r.total) || 0) });
     const img = r.pix.qrBase64 ? 'data:' + (r.pix.qrMime === 'image/svg+xml' ? 'image/svg+xml' : 'image/png') + ';base64,' + r.pix.qrBase64 : r.pix.qrUrl || '';
     final(`<section class="ck-pix-modal" aria-labelledby="ck-pix-title">
       <div class="ck-pix-top"><span class="ck-pix-mark" aria-hidden="true">✓</span><span class="ck-pix-label">PAGAMENTO VIA PIX</span></div>

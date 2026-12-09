@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.checkout_bloqueado": {
+      "event_schema_version": 1,
+      "description": "Cliente clicou em Gerar Pix mas um campo inválido ou vazio barrou o envio.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "campo": {
+            "maxLength": 40,
+            "type": "string"
+          }
+        },
+        "required": [
+          "campo"
+        ],
+        "type": "object"
+      }
+    },
+    "project.checkout_erro": {
+      "event_schema_version": 1,
+      "description": "Mensagem de erro geral exibida no checkout (frete, valores ou falha ao gerar Pix).",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "mensagem": {
+            "maxLength": 80,
+            "type": "string"
+          }
+        },
+        "required": [
+          "mensagem"
+        ],
+        "type": "object"
+      }
+    },
+    "project.pix_gerado": {
+      "event_schema_version": 1,
+      "description": "A tela do Pix com QR Code foi exibida ao cliente.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "total_centavos": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_centavos"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}
