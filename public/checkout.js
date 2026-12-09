@@ -195,13 +195,13 @@
   // Endereço pelo CEP: o que o CEP preenche fica TRAVADO (somente leitura); o que ele não traz fica livre para digitar.
   // Bairro: no máximo 40 caracteres; se o CEP trouxer um bairro maior, o excedente é cortado.
   const CAMPOS_CEP = ['f-rua', 'f-bairro', 'f-cidade', 'f-uf'];
-  const WRAPPERS_CEP = { 'f-rua': '.ea-rua', 'f-bairro': '.ea-bairro', 'f-cidade': '.ea-cidade', 'f-uf': '.ea-uf', 'f-compl': '.ea-comp' };
+  const WRAPPERS_CEP = { 'f-rua': '.ea-rua', 'f-bairro': '.ea-bairro', 'f-cidade': '.ea-cidade', 'f-uf': '.ea-uf', 'f-numero': '.ea-num', 'f-compl': '.ea-comp' };
   function exibirCampoEndereco(id, exibir) {
     const seletor = WRAPPERS_CEP[id];
     const campo = seletor ? document.querySelector(seletor) : null;
     if (campo) campo.hidden = !exibir;
   }
-  function exibirEnderecoManual() { CAMPOS_CEP.forEach((id) => exibirCampoEndereco(id, true)); }
+  function exibirEnderecoManual() { CAMPOS_CEP.forEach((id) => exibirCampoEndereco(id, true)); exibirCampoEndereco('f-numero', true); }
   function travar(id, valor) {
     const el = $('#' + id);
     if (valor) { el.value = valor; el.readOnly = true; el.classList.add('trav'); el.setAttribute('aria-readonly', 'true'); el.title = 'Preenchido automaticamente pelo CEP'; erro(id, ''); }
@@ -272,7 +272,8 @@
       travar('f-uf', endereco.uf.toUpperCase());
       E.cepConsultado = cep;
       const faltou = CAMPOS_CEP.filter((id) => !$('#' + id).value);
-      faltou.forEach((id) => exibirCampoEndereco(id, true));
+      CAMPOS_CEP.forEach((id) => exibirCampoEndereco(id, true));
+      exibirCampoEndereco('f-numero', true);
       st.className = 'ck-status ok';
       st.textContent = faltou.length ? 'CEP encontrado. Complete os campos restantes.' : 'Endereço preenchido automaticamente. Informe o número.';
       CAMPOS_CEP.forEach((id) => { if ($('#' + id).value) erro(id, ''); });
@@ -610,11 +611,11 @@
   function ligar() {
     const mascara = (id, fn) => $('#' + id).addEventListener('input', () => { const el = $('#' + id), v = fn(el.value); if (v !== el.value) el.value = v; });
     mascara('f-cpf', maskCpf); mascara('f-celular', maskTel); mascara('f-cep', maskCep); desenharAceitamos();
-    CAMPOS_CEP.forEach((id) => exibirCampoEndereco(id, false)); exibirCampoEndereco('f-compl', false);
+    CAMPOS_CEP.forEach((id) => exibirCampoEndereco(id, false)); exibirCampoEndereco('f-numero', false); exibirCampoEndereco('f-compl', false);
     $('#f-bairro').addEventListener('input', () => { if ($('#f-bairro').value.length > 40) $('#f-bairro').value = $('#f-bairro').value.slice(0, 40); });
     $('#f-uf').addEventListener('input', () => { $('#f-uf').value = $('#f-uf').value.toUpperCase().replace(/[^A-Z]/g, ''); });
     Object.keys(REGRAS).forEach((id) => { const el = $('#' + id); if (!el) return; el.addEventListener('blur', () => { if (el.value) valida(id, true); }); el.addEventListener('input', () => { if (el.classList.contains('inv')) valida(id, true); salvarForm(); }); });
-    $('#f-cep').addEventListener('input', () => { if (dig($('#f-cep').value).length === 8) buscarCep(); else { cepRequestId++; if (cepController) { cepController.abort(); cepController = null; } E.cepAtual = null; E.cepConsultado = null; CAMPOS_CEP.forEach((i) => { destravar(i, true); exibirCampoEndereco(i, false); }); $('#st-cep').textContent = ''; E.frete = null; $('#ck-frete').innerHTML = '<p class="ck-dica">Informe o CEP para ver o prazo de entrega.</p>'; recalcular(); } });
+    $('#f-cep').addEventListener('input', () => { if (dig($('#f-cep').value).length === 8) buscarCep(); else { cepRequestId++; if (cepController) { cepController.abort(); cepController = null; } E.cepAtual = null; E.cepConsultado = null; CAMPOS_CEP.forEach((i) => { destravar(i, true); exibirCampoEndereco(i, false); }); exibirCampoEndereco('f-numero', false); $('#st-cep').textContent = ''; E.frete = null; $('#ck-frete').innerHTML = '<p class="ck-dica">Informe o CEP para ver o prazo de entrega.</p>'; recalcular(); } });
     document.querySelectorAll('input[name=metodo]').forEach((i) => i.addEventListener('change', () => escolherMetodo('pix')));
     // Cupons não estão disponíveis nesta página; sua ausência não pode interromper o pagamento.
     $('#ck-cupom-ok')?.addEventListener('click', aplicarCupom);
