@@ -22,6 +22,7 @@ const FRUITFY_BASE = "https://api.fruitfy.io/api";
 
 export const orderSchema = z.object({
   pacote: z.string(),
+  downsell: z.boolean().optional(),
   total: z.number().int().optional(),
   frete: z.object({ id: z.enum(["gratis", "expresso"]) }).optional(),
   entrega: z.object({ cep: z.string() }).passthrough().optional(),
