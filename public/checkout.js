@@ -167,9 +167,9 @@
     'f-nome': (v) => (v.trim().split(/\s+/).filter((p) => p.length >= 2).length < 2 ? 'Informe seu nome completo.' : ''),
     'f-email': (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Confira o e-mail.'),
     'f-celular': (v) => (/^[1-9][1-9]9\d{8}$/.test(dig(v)) ? '' : 'Use DDD + 9 dígitos.'),
-    'f-cpf': (v) => (cpfValido(v) ? '' : 'CPF inválido.'),
+    'f-cpf': (v) => (dig(v).length < 11 ? 'Digite os 11 números do seu CPF.' : cpfValido(v) ? '' : 'Este CPF não é válido. Confira os números.'),
     'f-cep': (v) => (dig(v).length === 8 ? '' : 'CEP inválido.'),
-    'f-rua': (v) => (v.trim() ? '' : 'Informe a rua.'), 'f-numero': (v) => (v.trim() ? '' : 'Informe o número.'),
+    'f-rua': (v) => (v.trim() ? '' : 'Informe a rua.'), 'f-numero': (v) => (v.trim() ? '' : 'Informe o número. Sem número? Digite S/N.'),
     'f-bairro': (v) => (v.trim() ? '' : 'Informe o bairro.'), 'f-cidade': (v) => (v.trim() ? '' : 'Informe a cidade.'), 'f-uf': (v) => (/^[A-Za-z]{2}$/.test(v.trim()) ? '' : 'UF inválida.'),
     'f-cartao': (v) => (luhn(v) ? '' : 'Número de cartão inválido.'),
     'f-titular': (v) => (v.trim().length < 3 ? 'Nome como está no cartão.' : ''),
@@ -672,7 +672,7 @@
     CAMPOS_CEP.forEach((id) => exibirCampoEndereco(id, false)); exibirCampoEndereco('f-numero', false); exibirCampoEndereco('f-compl', false);
     $('#f-bairro').addEventListener('input', () => { if ($('#f-bairro').value.length > 40) $('#f-bairro').value = $('#f-bairro').value.slice(0, 40); });
     $('#f-uf').addEventListener('input', () => { $('#f-uf').value = $('#f-uf').value.toUpperCase().replace(/[^A-Z]/g, ''); });
-    Object.keys(REGRAS).forEach((id) => { const el = $('#' + id); if (!el) return; el.addEventListener('blur', () => { if (el.value) valida(id, true); }); el.addEventListener('input', () => { if (el.classList.contains('inv')) valida(id, true); salvarForm(); }); });
+    Object.keys(REGRAS).forEach((id) => { const el = $('#' + id); if (!el) return; el.addEventListener('blur', () => { if (el.value) valida(id, true); }); el.addEventListener('input', () => { if (el.classList.contains('inv') || (id === 'f-cpf' && dig(el.value).length === 11)) valida(id, true); salvarForm(); }); });
     $('#f-cep').addEventListener('input', () => { if (dig($('#f-cep').value).length === 8) buscarCep(); else { cepRequestId++; if (cepController) { cepController.abort(); cepController = null; } E.cepAtual = null; E.cepConsultado = null; CAMPOS_CEP.forEach((i) => { destravar(i, true); exibirCampoEndereco(i, false); }); exibirCampoEndereco('f-numero', false); $('#st-cep').textContent = ''; E.frete = null; $('#ck-frete').innerHTML = '<p class="ck-dica">Informe o CEP para ver o prazo de entrega.</p>'; recalcular(); } });
     document.querySelectorAll('input[name=metodo]').forEach((i) => i.addEventListener('change', () => escolherMetodo('pix')));
     // Cupons não estão disponíveis nesta página; sua ausência não pode interromper o pagamento.
