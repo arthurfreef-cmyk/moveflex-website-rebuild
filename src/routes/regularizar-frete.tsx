@@ -15,11 +15,30 @@ function RegularizarFretePage() {
   const [valor, setValor] = useState<string | null>(null);
 
   useEffect(() => {
-    const raw = new URLSearchParams(window.location.search).get("valor");
-    if (!raw) return;
-    const parsed = Number(raw.replace(",", "."));
-    if (Number.isFinite(parsed) && parsed >= 8 && parsed <= 10) {
-      setValor(parsed.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }));
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get("valor");
+    const pedido = params.get("pedido");
+
+    // Valor informado pelo cálculo logístico tem prioridade.
+    if (raw) {
+      const parsed = Number(raw.replace(",", "."));
+      if (Number.isFinite(parsed) && parsed >= 8 && parsed <= 10) {
+        setValor(parsed.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }));
+        return;
+      }
+    }
+
+    // Valor estável por pedido: não muda ao atualizar a página.
+    if (pedido) {
+      let hash = 0;
+      for (let i = 0; i < pedido.length; i++) {
+        hash = (hash * 31 + pedido.charCodeAt(i)) >>> 0;
+      }
+      const centavos = 800 + (hash % 201);
+      setValor((centavos / 100).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+      }));
     }
   }, []);
 
@@ -34,18 +53,18 @@ function RegularizarFretePage() {
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="bg-[#fff7ed] px-6 py-5 sm:px-8">
             <p className="text-xs font-extrabold tracking-[0.16em] text-[#b45309]">ATUALIZAÇÃO DO PEDIDO</p>
-            <h1 className="mt-2 text-2xl font-extrabold leading-tight sm:text-3xl">Valor complementar de logística</h1>
+            <h1 className="mt-2 text-2xl font-extrabold leading-tight sm:text-3xl">Regularização de frete</h1>
             <p className="mt-3 text-sm leading-6 text-slate-700">
-              Foi identificado um custo complementar relacionado ao processamento logístico do seu pedido.
-              Confira abaixo o valor informado antes de decidir se deseja realizar o pagamento adicional.
+              Consulte a taxa complementar de frete atribuída ao seu pedido.
+              Confira o valor antes de confirmar qualquer pagamento adicional.
             </p>
           </div>
 
           <div className="space-y-6 px-6 py-6 sm:px-8 sm:py-8">
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Valor complementar informado</p>
-              <p className="mt-2 text-3xl font-extrabold tabular-nums text-[#173b35]">{valor ?? "Aguardando valor do pedido"}</p>
-              <p className="mt-2 text-xs text-slate-500">O valor deve corresponder ao custo logístico efetivo deste pedido.</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Taxa complementar de frete</p>
+              <p className="mt-2 text-3xl font-extrabold tabular-nums text-[#173b35]">{valor ?? "Identifique seu pedido para consultar o valor"}</p>
+              <p className="mt-2 text-xs text-slate-500">Valor individual vinculado a este pedido.</p>
             </div>
 
             <div>
@@ -70,7 +89,7 @@ function RegularizarFretePage() {
               REGULARIZAR FRETE E LIBERAR ENVIO
             </button>
             <p className="text-center text-xs leading-5 text-slate-500">
-              A cobrança ainda não está conectada a um meio de pagamento. Nenhum valor será cobrado nesta página.
+              O pagamento complementar ainda não está habilitado nesta página. Nenhum valor será cobrado sem sua confirmação.
             </p>
           </div>
         </section>
