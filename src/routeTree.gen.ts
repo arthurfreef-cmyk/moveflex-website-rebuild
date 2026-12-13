@@ -16,6 +16,7 @@ import { Route as MinhaContaRouteImport } from './routes/minha-conta'
 import { Route as PoliticaDeEnvioRouteImport } from './routes/politica-de-envio'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
 import { Route as RastrearPedidoRouteImport } from './routes/rastrear-pedido'
+import { Route as RegularizarFreteRouteImport } from './routes/regularizar-frete'
 import { Route as TermosDeUsoRouteImport } from './routes/termos-de-uso'
 import { Route as TrocasEDevolucoesRouteImport } from './routes/trocas-e-devolucoes'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
@@ -55,6 +56,11 @@ const RastrearPedidoRoute = RastrearPedidoRouteImport.update({
   path: '/rastrear-pedido',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegularizarFreteRoute = RegularizarFreteRouteImport.update({
+  id: '/regularizar-frete',
+  path: '/regularizar-frete',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermosDeUsoRoute = TermosDeUsoRouteImport.update({
   id: '/termos-de-uso',
   path: '/termos-de-uso',
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/politica-de-envio': typeof PoliticaDeEnvioRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/rastrear-pedido': typeof RastrearPedidoRoute
+  '/regularizar-frete': typeof RegularizarFreteRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/trocas-e-devolucoes': typeof TrocasEDevolucoesRoute
   '/api/$': typeof ApiSplatRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/politica-de-envio': typeof PoliticaDeEnvioRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/rastrear-pedido': typeof RastrearPedidoRoute
+  '/regularizar-frete': typeof RegularizarFreteRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/trocas-e-devolucoes': typeof TrocasEDevolucoesRoute
   '/api/$': typeof ApiSplatRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/politica-de-envio': typeof PoliticaDeEnvioRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/rastrear-pedido': typeof RastrearPedidoRoute
+  '/regularizar-frete': typeof RegularizarFreteRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/trocas-e-devolucoes': typeof TrocasEDevolucoesRoute
   '/api/$': typeof ApiSplatRoute
@@ -118,6 +127,7 @@ export interface FileRouteTypes {
     | '/politica-de-envio'
     | '/politica-de-privacidade'
     | '/rastrear-pedido'
+    | '/regularizar-frete'
     | '/termos-de-uso'
     | '/trocas-e-devolucoes'
     | '/api/$'
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
     | '/politica-de-envio'
     | '/politica-de-privacidade'
     | '/rastrear-pedido'
+    | '/regularizar-frete'
     | '/termos-de-uso'
     | '/trocas-e-devolucoes'
     | '/api/$'
@@ -142,6 +153,7 @@ export interface FileRouteTypes {
     | '/politica-de-envio'
     | '/politica-de-privacidade'
     | '/rastrear-pedido'
+    | '/regularizar-frete'
     | '/termos-de-uso'
     | '/trocas-e-devolucoes'
     | '/api/$'
@@ -155,6 +167,7 @@ export interface RootRouteChildren {
   PoliticaDeEnvioRoute: typeof PoliticaDeEnvioRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
   RastrearPedidoRoute: typeof RastrearPedidoRoute
+  RegularizarFreteRoute: typeof RegularizarFreteRoute
   TermosDeUsoRoute: typeof TermosDeUsoRoute
   TrocasEDevolucoesRoute: typeof TrocasEDevolucoesRoute
   ApiSplatRoute: typeof ApiSplatRoute
@@ -211,6 +224,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RastrearPedidoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/regularizar-frete': {
+      id: '/regularizar-frete'
+      path: '/regularizar-frete'
+      fullPath: '/regularizar-frete'
+      preLoaderRoute: typeof RegularizarFreteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/termos-de-uso': {
       id: '/termos-de-uso'
       path: '/termos-de-uso'
@@ -243,6 +263,7 @@ const rootRouteChildren: RootRouteChildren = {
   PoliticaDeEnvioRoute: PoliticaDeEnvioRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
   RastrearPedidoRoute: RastrearPedidoRoute,
+  RegularizarFreteRoute: RegularizarFreteRoute,
   TermosDeUsoRoute: TermosDeUsoRoute,
   TrocasEDevolucoesRoute: TrocasEDevolucoesRoute,
   ApiSplatRoute: ApiSplatRoute,
