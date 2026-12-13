@@ -28,18 +28,8 @@ function RegularizarFretePage() {
       }
     }
 
-    // Valor estável por pedido: não muda ao atualizar a página.
-    if (pedido) {
-      let hash = 0;
-      for (let i = 0; i < pedido.length; i++) {
-        hash = (hash * 31 + pedido.charCodeAt(i)) >>> 0;
-      }
-      const centavos = 800 + (hash % 201);
-      setValor((centavos / 100).toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL",
-      }));
-    }
+    // Sem valor logístico real informado, não inventa nem estima uma cobrança.
+    void pedido;
   }, []);
 
   return (
@@ -55,30 +45,40 @@ function RegularizarFretePage() {
             <p className="text-xs font-extrabold tracking-[0.16em] text-[#b45309]">ATUALIZAÇÃO DO PEDIDO</p>
             <h1 className="mt-2 text-2xl font-extrabold leading-tight sm:text-3xl">Regularização de frete</h1>
             <p className="mt-3 text-sm leading-6 text-slate-700">
-              Foi identificado um custo complementar relacionado ao processamento logístico do seu pedido.
-              Confira abaixo o valor informado antes de decidir se deseja realizar o pagamento adicional.
+              Identificamos uma divergência no valor do frete associado ao seu pedido.
+              Para dar continuidade ao processo de envio, é necessário regularizar o valor complementar informado abaixo.
             </p>
           </div>
 
           <div className="space-y-6 px-6 py-6 sm:px-8 sm:py-8">
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Taxa complementar de frete</p>
-              <p className="mt-2 text-3xl font-extrabold tabular-nums text-[#173b35]">{valor ?? "Identifique seu pedido para consultar o valor"}</p>
-              <p className="mt-2 text-xs text-slate-500">Valor individual vinculado a este pedido.</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">REGULARIZAÇÃO DO FRETE</p>
+              <p className="mt-2 text-3xl font-extrabold tabular-nums text-[#173b35]">{valor ?? "Valor não informado"}</p>
             </div>
 
             <div>
-              <h2 className="text-base font-bold">Sobre este valor</h2>
+              <h2 className="text-base font-bold">POR QUE ESSA REGULARIZAÇÃO É NECESSÁRIA?</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Este valor é apresentado separadamente do pagamento principal. O pedido original permanece registrado
-                como pago; qualquer cobrança complementar deve ser informada com clareza e confirmada antes do pagamento.
+                Durante a conferência logística, foi identificada uma diferença no custo de processamento e envio do pedido.
+                A regularização desse valor é necessária para que a expedição possa ser autorizada.
               </p>
             </div>
 
-            <div className="rounded-lg bg-slate-50 p-4 text-sm leading-6 text-slate-600">
-              <p><strong>Status do pedido principal:</strong> pagamento confirmado.</p>
-              <p className="mt-1"><strong>Regularização adicional:</strong> depende da sua confirmação.</p>
+            <div>
+              <h2 className="text-base font-bold">COMO LIBERAR SEU ENVIO?</h2>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-6 text-slate-600">
+                <li>Confira o valor complementar apresentado.</li>
+                <li>Realize o pagamento pelo meio disponibilizado.</li>
+                <li>Após a confirmação, a regularização será registrada e o pedido poderá seguir para a próxima etapa de expedição.</li>
+              </ol>
             </div>
+
+            <p className="text-sm font-bold leading-6 text-slate-700">
+              IMPORTANTE: A liberação do envio depende da confirmação do pagamento do valor complementar.
+            </p>
+            <p className="text-center text-sm font-bold leading-6 text-[#173b35]">
+              Regularize o valor e dê continuidade ao envio do seu pedido.
+            </p>
 
             <button
               type="button"
