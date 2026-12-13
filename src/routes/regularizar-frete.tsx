@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 export const Route = createFileRoute("/regularizar-frete")({
   head: () => ({
@@ -13,6 +13,41 @@ export const Route = createFileRoute("/regularizar-frete")({
 
 function RegularizarFretePage() {
   const [valor, setValor] = useState<string | null>(null);
+  const [centavos, setCentavos] = useState<number | null>(null);
+  const [pix, setPix] = useState<{ pedido: string; copia: string; img: string } | null>(null);
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [pago, setPago] = useState(false);
+  const [copiado, setCopiado] = useState(false);
+
+  useEffect(() => {
+    if (!pix || pago) return;
+    const t = setInterval(async () => {
+      try {
+        const r = await fetch(`/api/pedidos/${encodeURIComponent(pix.pedido)}/status`);
+        const d = (await r.json()) as { status?: string };
+        if (d.status === "pago") setPago(true);
+      } catch { /* tenta de novo */ }
+    }, 4000);
+    return () => clearInterval(t);
+  }, [pix, pago]);
+
+  async function gerar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!centavos) return;
+    const f = new FormData(e.currentTarget);
+    const so = (k: string) => String(f.get(k) || "").replace(/\D/g, "");
+    setErro(""); setEnviando(true);
+    try {
+      const r = await fetch("/api/regularizar", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ valor: centavos, cliente: { nome: String(f.get("nome") || "").trim(), email: String(f.get("email") || "").trim(), celular: so("celular"), cpf: so("cpf") } }),
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) { setErro(d.mensagem || "Confira seus dados e tente de novo."); return; }
+      setPix({ pedido: d.pedido, copia: d.pix.copiaECola, img: d.pix.qrBase64 ? `data:${d.pix.qrMime};base64,${d.pix.qrBase64}` : "" });
+    } catch { setErro("Falha de conexão. Tente novamente."); } finally { setEnviando(false); }
+  }
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -23,7 +58,8 @@ function RegularizarFretePage() {
     if (raw) {
       const parsed = Number(raw.replace(",", "."));
       if (Number.isFinite(parsed) && parsed >= 8 && parsed <= 10) {
-        setValor(parsed.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }));
+        setCentavos(Math.round(parsed * 100));
+      setValor(parsed.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }));
         return;
       }
     }
@@ -80,17 +116,27 @@ function RegularizarFretePage() {
               Regularize o valor e dê continuidade ao envio do seu pedido.
             </p>
 
-            <button
-              type="button"
-              disabled
-              className="w-full cursor-not-allowed rounded-xl bg-[#173b35] px-5 py-4 text-center text-sm font-extrabold text-white opacity-60"
-              title="A integração da cobrança será configurada em uma etapa posterior."
-            >
-              REGULARIZAR FRETE E LIBERAR ENVIO
-            </button>
-            <p className="text-center text-xs leading-5 text-slate-500">
-              O pagamento complementar ainda não está habilitado nesta página. Nenhum valor será cobrado sem sua confirmação.
-            </p>
+            {pago ? (
+              <p className="rounded-xl bg-green-50 p-4 text-center text-sm font-bold text-green-800">Pagamento confirmado. Obrigado!</p>
+            ) : pix ? (
+              <div className="space-y-3 text-center">
+                {pix.img && <img src={pix.img} alt="QR Code Pix" width={220} height={220} className="mx-auto" />}
+                <code className="block break-all rounded-lg bg-slate-100 p-3 text-xs">{pix.copia}</code>
+                <button type="button" onClick={() => { void navigator.clipboard.writeText(pix.copia); setCopiado(true); }} className="w-full rounded-xl bg-[#173b35] px-5 py-4 text-sm font-extrabold text-white">{copiado ? "CÓDIGO COPIADO" : "COPIAR CÓDIGO PIX"}</button>
+                <p className="text-xs text-slate-500">Aguardando pagamento…</p>
+              </div>
+            ) : (
+              <form onSubmit={gerar} className="space-y-3">
+                <input name="nome" required minLength={3} placeholder="Nome completo" autoComplete="name" className="w-full rounded-lg border border-slate-300 px-3 py-3 text-sm" />
+                <input name="email" type="email" required placeholder="E-mail" autoComplete="email" className="w-full rounded-lg border border-slate-300 px-3 py-3 text-sm" />
+                <input name="celular" type="tel" required placeholder="Celular (WhatsApp)" autoComplete="tel" className="w-full rounded-lg border border-slate-300 px-3 py-3 text-sm" />
+                <input name="cpf" inputMode="numeric" required placeholder="CPF" className="w-full rounded-lg border border-slate-300 px-3 py-3 text-sm" />
+                {erro && <p role="alert" className="text-sm text-red-700">{erro}</p>}
+                <button type="submit" disabled={!centavos || enviando} className="w-full rounded-xl bg-[#173b35] px-5 py-4 text-center text-sm font-extrabold text-white disabled:opacity-60">
+                  {enviando ? "GERANDO PIX…" : "REGULARIZAR FRETE E LIBERAR ENVIO"}
+                </button>
+              </form>
+            )}
           </div>
         </section>
         <footer className="mt-6 text-center text-xs text-slate-500">CureFlex · Atendimento ao cliente</footer>

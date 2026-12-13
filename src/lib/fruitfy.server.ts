@@ -116,3 +116,30 @@ export async function orderStatus(id: string): Promise<string> {
   if (s.includes("refus") || s.includes("fail")) return "recusado";
   return "pendente";
 }
+
+/** Cobrança complementar (página /regularizar-frete): mesmo produto do funil, valor limitado a R$ 8,00–R$ 10,00. */
+export const extraSchema = z.object({
+  valor: z.number().int().min(800).max(1000),
+  cliente: orderSchema.shape.cliente,
+});
+
+export async function createExtraPix(input: z.infer<typeof extraSchema>): Promise<PixResult> {
+  const value = input.valor;
+  const phone = input.cliente.celular.length <= 11 ? "55" + input.cliente.celular : input.cliente.celular;
+  const { status, body } = await fruitfy("/pix/charge", {
+    method: "POST",
+    body: JSON.stringify({
+      name: input.cliente.nome, email: input.cliente.email, phone, cpf: input.cliente.cpf,
+      amount: value, items: [{ id: credentials().product, value, quantity: 1 }],
+    }),
+  });
+  const d = body["data"];
+  if (status >= 300 || !d?.pix?.code) {
+    console.error("Fruitfy extra pix error", status, JSON.stringify(body).slice(0, 500));
+    const errs = body["errors"] as Record<string, string[]> | undefined;
+    return { ok: false, status: status === 422 ? 422 : 502, mensagem: (errs ? Object.values(errs)[0]?.[0] : undefined) || "Não foi possível gerar o Pix agora." };
+  }
+  const qrBase64 = String(d.pix.qr_code_base64 || "").replace(/^data:image\/[^;]+;base64,/, "");
+  const qrMime = /^(PD94bW|PHN2Z)/.test(qrBase64) ? "image/svg+xml" : "image/png";
+  return { ok: true, pedido: d.order_id, chave: d.order_id, total: value, pix: { copiaECola: d.pix.code, qrBase64, qrMime, expira: d.pix.expires_at ?? null } };
+}

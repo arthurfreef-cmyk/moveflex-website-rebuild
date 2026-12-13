@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createPix, expressShipping, orderSchema, orderStatus } from "@/lib/fruitfy.server";
+import { createExtraPix, extraSchema, createPix, expressShipping, orderSchema, orderStatus } from "@/lib/fruitfy.server";
 
 const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -20,6 +20,12 @@ async function handle({ request, params }: { request: Request; params: { _splat?
       const parsed = orderSchema.safeParse(await request.json().catch(() => null));
       if (!parsed.success) return json({ mensagem: "Confira seus dados e tente de novo." }, 400);
       const r = await createPix(parsed.data);
+      return r.ok ? json(r) : json({ mensagem: r.mensagem }, r.status);
+    }
+    if (request.method === "POST" && path === "/regularizar") {
+      const parsed = extraSchema.safeParse(await request.json().catch(() => null));
+      if (!parsed.success) return json({ mensagem: "Confira seus dados e tente de novo." }, 400);
+      const r = await createExtraPix(parsed.data);
       return r.ok ? json(r) : json({ mensagem: r.mensagem }, r.status);
     }
     const m = path.match(/^\/pedidos\/([^/]+)\/status$/);
