@@ -55,8 +55,8 @@ function RegularizarFretePage() {
             <p className="text-xs font-extrabold tracking-[0.16em] text-[#b45309]">ATUALIZAÇÃO DO PEDIDO</p>
             <h1 className="mt-2 text-2xl font-extrabold leading-tight sm:text-3xl">Regularização de frete</h1>
             <p className="mt-3 text-sm leading-6 text-slate-700">
-              Consulte a taxa complementar de frete atribuída ao seu pedido.
-              Confira o valor antes de confirmar qualquer pagamento adicional.
+              Foi identificado um custo complementar relacionado ao processamento logístico do seu pedido.
+              Confira abaixo o valor informado antes de decidir se deseja realizar o pagamento adicional.
             </p>
           </div>
 
