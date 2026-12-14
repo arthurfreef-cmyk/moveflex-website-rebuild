@@ -164,7 +164,7 @@
   }
   function luhn(n) { n = dig(n); let s = 0, alt = false; for (let i = n.length - 1; i >= 0; i--) { let d = +n[i]; if (alt) { d *= 2; if (d > 9) d -= 9; } s += d; alt = !alt; } return n.length >= 13 && s % 10 === 0; }
   const REGRAS = {
-    'f-nome': (v) => (v.trim().split(/\s+/).filter((p) => p.length >= 2).length < 2 ? 'Informe seu nome completo.' : ''),
+    'f-nome': (v) => { const t = v.trim(); return t.split(/\s+/).filter((p) => /\p{L}/u.test(p)).length < 2 || t.length < 5 ? 'Digite nome e sobrenome. Ex.: Maria Souza' : ''; },
     'f-email': (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Confira o e-mail.'),
     'f-celular': (v) => (/^[1-9][1-9]9\d{8}$/.test(dig(v)) ? '' : 'Use DDD + 9 dígitos.'),
     'f-cpf': (v) => (dig(v).length < 11 ? 'Digite os 11 números do seu CPF.' : cpfValido(v) ? '' : 'Este CPF não é válido. Confira os números.'),
