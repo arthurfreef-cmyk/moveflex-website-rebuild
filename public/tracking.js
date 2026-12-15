@@ -7,7 +7,7 @@
   // Carrega uma única vez em cada página, incluindo o checkout.
   const utmifyPixelUrl='https://cdn.utmify.com.br/scripts/pixel/pixel.js';
   if(!document.querySelector('script[src="'+utmifyPixelUrl+'"]')){
-    window.pixelId='6b14ae5832b6590095628129';
+    window.pixelId='6b20c52924c292d3252568aa';
     const pixelScript=document.createElement('script');
     pixelScript.src=utmifyPixelUrl;
     pixelScript.async=true;
