@@ -1,6 +1,7 @@
-# Checkout — conversão
+# Checkout — revisão de erros e estrutura
 
-- [x] Reorganizar o resumo do pedido no topo e remover o CTA flutuante.
-- [x] Reduzir atrito visual e orientar o cliente até a geração do Pix, sem mudar preços, frete ou integração.
-- [x] Testar o fluxo completo no celular e no desktop, incluindo validação, frete e geração de Pix.
-- [x] Conferir build e testes automatizados, revisar alterações e commitar.
+- [x] Reproduzir os defeitos da oferta de saída e do retorno após Pix expirado.
+- [x] Corrigir abertura e aceite da oferta sem alterar preços, frete ou cobrança principal.
+- [x] Corrigir o retorno ao formulário preenchido após a expiração do Pix.
+- [x] Compactar o resumo no celular e organizar o checkout em duas colunas no desktop, sem CTA fixo.
+- [x] Validar testes, navegador em mobile/desktop, build e commit.

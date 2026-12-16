@@ -109,7 +109,7 @@
     $('#rs-juros-l').hidden = !t.juros; $('#rs-juros').textContent = brl(t.juros);
     $('#rs-total').textContent = brl(t.total);
     $('#rs-parc').textContent = E.metodo === 'cartao' && parcelaEscolhida() > 1 ? parcelaEscolhida() + '× de ' + brl(plano(parcelaEscolhida(), baseSemJuros()).parcela) : '';
-    $('#ck-pagar-txt').textContent = 'COMPRAR AGORA';
+    $('#ck-pagar-txt').textContent = E.frete ? 'GERAR PIX · ' + brl(t.total) : 'GERAR PIX';
     // O botão permanece clicável para orientar a validação; enviar() ainda exige todos os dados e o frete.
     const pronto = !E.enviando;
     $('#ck-pagar').disabled = !pronto;
@@ -397,7 +397,7 @@
   }
   function abrirDownsell() {
     const modal = $('#ck-exit');
-    if (!modal || modal.hidden || E.exitShown || E.enviando || $('#ck-conteudo').hidden) return;
+    if (!modal || !modal.hidden || E.exitShown || E.enviando || $('#ck-conteudo').hidden) return;
     E.exitShown = true;
     modal.hidden = false;
     document.body.classList.add('ck-exit-aberto');
@@ -416,7 +416,8 @@
     E.units = [E.units[0] || ladosPadrao(1)[0]].map((u) => typeof u === 'string' ? { tamanho: 'M', lado: u } : u);
     E.downsell = true;
     E.cupom = null;
-    $('#f-cupom').value = '';
+    const campoCupom = $('#f-cupom');
+    if (campoCupom) campoCupom.value = '';
     salvarCarrinho();
     desenharResumo();
     recalcular();
@@ -503,7 +504,7 @@
       if (n >= 600) { limpar(); const aviso = $('#pix-status'); if (aviso) aviso.textContent = 'Não conseguimos atualizar o status agora. Se já pagou, aguarde a confirmação por e-mail.'; }
     }, 3000));
   }
-  function voltarAoForm(msg) { $('#ck-final').hidden = true; irParaEtapa(2); if (msg) erroGeral(msg); }
+  function voltarAoForm(msg) { limpar(); irParaEtapa(1); if (msg) erroGeral(msg); }
   // ---------- explicativo: como pagar com Pix (escolha do banco + telas ilustradas em HTML/CSS) ----------
   // [id, nome, cor do app, cor do texto sobre a cor, cor de destaque legível, logo, passo 3 (como o app chama), caminho]
   const BANCOS = [

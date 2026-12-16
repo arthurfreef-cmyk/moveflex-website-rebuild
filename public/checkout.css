@@ -3,7 +3,7 @@
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body.ck{margin:0;background:var(--light);color:var(--navy);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
 .ck a{color:var(--blue)}.ck h1,.ck h2{margin:0;letter-spacing:-.01em;line-height:1.25}.ck p{margin:0}.ck [hidden]{display:none!important}
-.ck-col-wrap{width:min(640px,calc(100% - 28px));margin-inline:auto}
+.ck-col-wrap{width:min(1040px,calc(100% - 28px));margin-inline:auto}
 .ck-header{background:#fff;border-bottom:1px solid var(--border)}
 .ck-header__in{display:flex;align-items:center;justify-content:space-between;min-height:62px}
 .ck-brand img{display:block;height:30px;width:auto}
@@ -814,6 +814,22 @@ body.ck{
 .ck-footer a{color:var(--checkout-ink);font-size:11px}
 .ck-footer p{color:var(--checkout-muted);font-size:10.5px}
 
+@media(min-width:900px){
+  .ck-main{width:min(1000px,calc(100% - 48px))}
+  #ck-form{grid-template-columns:minmax(0,1fr) 330px;gap:16px 20px;align-items:start}
+  .ck-resumo{grid-column:2;grid-row:1;order:initial}
+  #s-dados{grid-column:1;grid-row:1}
+  #s-endereco{grid-column:1;grid-row:2}
+  .ck-sec[aria-labelledby="t-opcoes"]{grid-column:1;grid-row:3}
+  .ck-sec[aria-labelledby="t-pagamento"]{grid-column:1;grid-row:4}
+  .ck-finalizar{grid-column:2;grid-row:2;margin:0;padding:16px;border:1px solid var(--checkout-line);border-radius:16px;background:var(--checkout-surface);box-shadow:0 4px 16px rgba(23,54,75,.045)}
+  .ck-selos{grid-column:2;grid-row:3;grid-template-columns:1fr;margin:0!important;gap:8px}
+  .ck-selos li{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;column-gap:10px;padding:10px 12px;text-align:left}
+  .ck-selo-i{grid-row:1/span 2;margin:0}
+  .ck-selos b{align-self:end;margin:0;font-size:12px}
+  .ck-selos small{align-self:start;font-size:11px}
+  .ck-lgpd{grid-column:2;grid-row:4;align-self:start;text-align:left}
+}
 @media(max-width:600px){
   .ck-col-wrap{width:calc(100% - 24px)}
   .ck-header__in{min-height:62px;gap:8px}
@@ -829,10 +845,17 @@ body.ck{
   #ck-form{gap:10px}
   .ck-sec,.ck-card{padding:16px;border-radius:14px}
   .ck-sec h2{font-size:15px;margin-bottom:13px;padding-bottom:10px}
-  .ck-item{grid-template-columns:56px minmax(0,1fr) auto;gap:10px!important}
-  .ck-item>img{width:56px!important;height:56px!important}
-  .ck-item>.ck-item__p{font-size:16px!important}
-  .ck-totais .ck-total dd{font-size:20px}
+  .ck-resumo{padding:14px}
+  .ck-resumo__topo{padding-bottom:0;margin-bottom:10px;border-bottom:0}
+  .ck-item{grid-template-columns:48px minmax(0,1fr) auto;gap:10px!important;padding-bottom:10px}
+  .ck-item>img{width:48px!important;height:48px!important}
+  .ck-item__t b{font-size:13px}
+  .ck-item__t>span,.ck-itens{font-size:11px}
+  .ck-item>.ck-item__p{font-size:15px!important}
+  .ck-totais{padding-top:10px;gap:5px}
+  .ck-totais .ck-total{margin-top:2px;padding-top:8px}
+  .ck-totais .ck-total dd{font-size:19px}
+  .ck-resumo__seguro{margin-top:9px;font-size:11px}
   .ck-metodo__l1 .ck-bandeiras{display:none}
   .ck-btn--pagar{font-size:15px;min-height:58px}
   .ck-selos b{font-size:10.5px}

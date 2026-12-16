@@ -36,3 +36,4 @@ use the editor.
 - Replacement media uses CDN asset pointers in src/assets; imported HTML references their returned URLs. Why: keep uploaded binaries out of the repository while preserving the original page structure.
 - Fruitfy requests use https://api.fruitfy.io/api as their base URL. Why: charge and order endpoints without the /api prefix return 404.
 - Load the supplied browser-only UTMify UTMs script once through public/tracking.js, preserving its supplied attributes independently of the Meta Pixel. Why: every imported page already shares this entry point, including checkout, without changing the original HTML or adding a sales-reporting API.
+- Checkout keeps a compact order summary before the fields on mobile and a non-sticky two-column layout on desktop; the Pix CTA stays in normal grid flow. Why: clearer hierarchy without covering fields or changing checkout logic.
