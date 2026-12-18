@@ -117,14 +117,28 @@ export async function orderStatus(id: string): Promise<string> {
   return "pendente";
 }
 
-/** Cobrança complementar (página /regularizar-frete): mesmo produto do funil, valor limitado a R$ 8,00–R$ 10,00. */
+/**
+ * Valor complementar estável por pedido, entre R$ 8,01 e R$ 9,99, sem preço redondo.
+ * O navegador apenas consulta o valor; ao cobrar, o servidor recalcula a partir do pedido principal.
+ */
+export function extraShippingAmount(orderId: string): number {
+  let h = 2166136261;
+  for (const ch of "cureflex-regularizacao:" + orderId) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const value = 801 + (h % 199);
+  return value % 10 === 0 ? value + 7 : value;
+}
+
+/** Cobrança complementar: exige o pedido principal pago e usa o mesmo produto do funil. */
 export const extraSchema = z.object({
-  valor: z.number().int().min(800).max(1000),
+  pedido: z.string().regex(/^[0-9a-zA-Z-]{6,64}$/),
   cliente: orderSchema.shape.cliente,
 });
 
 export async function createExtraPix(input: z.infer<typeof extraSchema>): Promise<PixResult> {
-  const value = input.valor;
+  if (await orderStatus(input.pedido) !== "pago") {
+    return { ok: false, status: 409, mensagem: "O pagamento principal ainda não foi confirmado." };
+  }
+  const value = extraShippingAmount(input.pedido);
   const phone = input.cliente.celular.length <= 11 ? "55" + input.cliente.celular : input.cliente.celular;
   const { status, body } = await fruitfy("/pix/charge", {
     method: "POST",

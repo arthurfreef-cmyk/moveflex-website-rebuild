@@ -6,19 +6,25 @@ export const Route = createFileRoute("/regularizar-frete")({
     meta: [
       { title: "Regularização de envio | CureFlex" },
       { name: "description", content: "Consulte o valor complementar de logística do seu pedido CureFlex." },
+      { property: "og:title", content: "Regularização de envio | CureFlex" },
+      { property: "og:description", content: "Consulte o valor complementar de logística do seu pedido CureFlex." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: RegularizarFretePage,
 });
 
 function RegularizarFretePage() {
-  const [valor, setValor] = useState<string | null>(null);
   const [centavos, setCentavos] = useState<number | null>(null);
+  const [pedidoPrincipal, setPedidoPrincipal] = useState("");
+  const [carregandoValor, setCarregandoValor] = useState(true);
   const [pix, setPix] = useState<{ pedido: string; copia: string; img: string } | null>(null);
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [pago, setPago] = useState(false);
   const [copiado, setCopiado] = useState(false);
+  const valor = centavos === null ? null : (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
   useEffect(() => {
     if (!pix || pago) return;
@@ -34,38 +40,56 @@ function RegularizarFretePage() {
 
   async function gerar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!centavos) return;
+    if (!centavos || !pedidoPrincipal) return;
     const f = new FormData(e.currentTarget);
     const so = (k: string) => String(f.get(k) || "").replace(/\D/g, "");
     setErro(""); setEnviando(true);
     try {
       const r = await fetch("/api/regularizar", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ valor: centavos, cliente: { nome: String(f.get("nome") || "").trim(), email: String(f.get("email") || "").trim(), celular: so("celular"), cpf: so("cpf") } }),
+        body: JSON.stringify({ pedido: pedidoPrincipal, cliente: { nome: String(f.get("nome") || "").trim(), email: String(f.get("email") || "").trim(), celular: so("celular"), cpf: so("cpf") } }),
       });
-      const d = await r.json();
-      if (!r.ok || !d.ok) { setErro(d.mensagem || "Confira seus dados e tente de novo."); return; }
-      setPix({ pedido: d.pedido, copia: d.pix.copiaECola, img: d.pix.qrBase64 ? `data:${d.pix.qrMime};base64,${d.pix.qrBase64}` : "" });
+      const d = (await r.json()) as {
+        ok?: boolean;
+        mensagem?: string;
+        pedido?: string;
+        pix?: { copiaECola?: string; qrBase64?: string; qrMime?: string };
+      };
+      const resPix = d.pix;
+      if (!r.ok || !d.ok || !d.pedido || !resPix?.copiaECola) {
+        setErro(d.mensagem || "Confira seus dados e tente de novo.");
+        return;
+      }
+      const qrBase64 = resPix.qrBase64 ?? "";
+      setPix({ pedido: d.pedido, copia: resPix.copiaECola, img: qrBase64 ? `data:${resPix.qrMime ?? "image/png"};base64,${qrBase64}` : "" });
     } catch { setErro("Falha de conexão. Tente novamente."); } finally { setEnviando(false); }
   }
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const raw = params.get("valor");
-    const pedido = params.get("pedido");
+    const controller = new AbortController();
+    const pedido = new URLSearchParams(window.location.search).get("pedido") ?? "";
+    if (!pedido) {
+      setCarregandoValor(false);
+      setErro("Pedido principal não identificado. Conclua o pagamento do pedido para continuar.");
+      return () => controller.abort();
+    }
+    setPedidoPrincipal(pedido);
 
-    // Valor informado pelo cálculo logístico tem prioridade.
-    if (raw) {
-      const parsed = Number(raw.replace(",", "."));
-      if (Number.isFinite(parsed) && parsed >= 8 && parsed <= 10) {
-        setCentavos(Math.round(parsed * 100));
-      setValor(parsed.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }));
-        return;
+    async function carregarValor() {
+      try {
+        const r = await fetch(`/api/regularizar/valor?pedido=${encodeURIComponent(pedido)}`, { signal: controller.signal });
+        const d = (await r.json()) as { valor?: number; mensagem?: string };
+        if (!r.ok || typeof d.valor !== "number") throw new Error(d.mensagem || "Não foi possível calcular o valor. Tente novamente.");
+        setCentavos(d.valor);
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return;
+        setErro(e instanceof Error ? e.message : "Não foi possível calcular o valor. Tente novamente.");
+      } finally {
+        if (!controller.signal.aborted) setCarregandoValor(false);
       }
     }
-
-    // Sem valor logístico real informado, não inventa nem estima uma cobrança.
-    void pedido;
+    void carregarValor();
+    return () => controller.abort();
   }, []);
 
   return (
@@ -89,7 +113,7 @@ function RegularizarFretePage() {
           <div className="space-y-6 px-6 py-6 sm:px-8 sm:py-8">
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500">REGULARIZAÇÃO DO FRETE</p>
-              <p className="mt-2 text-3xl font-extrabold tabular-nums text-[#173b35]">{valor ?? "Valor não informado"}</p>
+              <p role="status" aria-live="polite" className="mt-2 text-3xl font-extrabold tabular-nums text-[#173b35]">{valor ?? (carregandoValor ? "Calculando valor…" : "Valor indisponível")}</p>
             </div>
 
             <div>
@@ -127,12 +151,12 @@ function RegularizarFretePage() {
               </div>
             ) : (
               <form onSubmit={gerar} className="space-y-3">
-                <input name="nome" required minLength={3} placeholder="Nome completo" autoComplete="name" className="w-full rounded-lg border border-slate-300 px-3 py-3 text-sm" />
-                <input name="email" type="email" required placeholder="E-mail" autoComplete="email" className="w-full rounded-lg border border-slate-300 px-3 py-3 text-sm" />
-                <input name="celular" type="tel" required placeholder="Celular (WhatsApp)" autoComplete="tel" className="w-full rounded-lg border border-slate-300 px-3 py-3 text-sm" />
-                <input name="cpf" inputMode="numeric" required placeholder="CPF" className="w-full rounded-lg border border-slate-300 px-3 py-3 text-sm" />
+                <input name="nome" aria-label="Nome completo" required minLength={3} placeholder="Nome completo" autoComplete="name" className="w-full rounded-lg border border-slate-300 px-3 py-3 text-sm" />
+                <input name="email" aria-label="E-mail" type="email" required placeholder="E-mail" autoComplete="email" className="w-full rounded-lg border border-slate-300 px-3 py-3 text-sm" />
+                <input name="celular" aria-label="Celular (WhatsApp)" type="tel" required placeholder="Celular (WhatsApp)" autoComplete="tel" className="w-full rounded-lg border border-slate-300 px-3 py-3 text-sm" />
+                <input name="cpf" aria-label="CPF" inputMode="numeric" required placeholder="CPF" className="w-full rounded-lg border border-slate-300 px-3 py-3 text-sm" />
                 {erro && <p role="alert" className="text-sm text-red-700">{erro}</p>}
-                <button type="submit" disabled={!centavos || enviando} className="w-full rounded-xl bg-[#173b35] px-5 py-4 text-center text-sm font-extrabold text-white disabled:opacity-60">
+                <button type="submit" disabled={!centavos || !pedidoPrincipal || enviando} className="w-full rounded-xl bg-[#173b35] px-5 py-4 text-center text-sm font-extrabold text-white disabled:opacity-60">
                   {enviando ? "GERANDO PIX…" : "REGULARIZAR FRETE E LIBERAR ENVIO"}
                 </button>
               </form>

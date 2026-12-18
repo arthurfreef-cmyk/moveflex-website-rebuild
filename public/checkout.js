@@ -633,36 +633,13 @@
     limpar();
     rastrear((P) => P.purchase(pedidoRastreio(baseSemJuros()), r.pedido));   // só aqui: pedido já confirmado como pago pelo servidor
     $$('#ck-passos li').forEach((li) => { li.className = 'feito'; li.firstElementChild.textContent = '✓'; });
-    // foto do pedido (antes de limpar o carrinho)
-    const pk = pacoteAtual(), desc = descontoCupom(), frete = E.frete ? E.frete.preco : 0, juros = Math.max(0, r.total - baseSemJuros());
-    const nome = ($('#f-nome').value.trim().split(/\s+/)[0] || '').toLowerCase(); const nomeB = nome.charAt(0).toUpperCase() + nome.slice(1);
-    const grupos = []; E.units.forEach((u) => { const g = grupos.find((x) => x.t === u.tamanho && x.l === u.lado); if (g) g.n++; else grupos.push({ t: u.tamanho, l: u.lado, n: 1 }); });
-    const itens = grupos.map((g) => `<div class="ck-conf-item"><img src="/assets/cureknee-produto-1.jpg" alt="" width="56" height="56"><div><b>Joelheira CureKnee</b><small>Tamanho ${esc(g.t)} · ${LADOS[g.l]} · ${g.n} un.</small></div></div>`).join('');
-    const par = E.metodo === 'cartao' ? parcelaEscolhida() : 1;
-    const pagto = E.metodo === 'pix' ? 'Pix' : 'Cartão de crédito, ' + par + 'x de ' + brl(Math.ceil(r.total / par));
-    const val = (id) => $('#' + id).value.trim(), cep = dig(val('f-cep')).replace(/^(\d{5})(\d{3})$/, '$1-$2');
-    const prazo = E.frete && E.frete.prazo ? E.frete.prazo.min + ' a ' + E.frete.prazo.max + ' dias úteis' : '';
-    const linha = (a, b, cls) => `<div><span>${a}</span><span${cls ? ' class="' + cls + '"' : ''}>${b}</span></div>`;
-    const contaLink = '/minha-conta/?p=' + encodeURIComponent(r.pedido) + '&k=' + encodeURIComponent(r.chave || '');
     try { localStorage.removeItem(CHAVE_CARRINHO); localStorage.removeItem(CHAVE_CHECKOUT); sessionStorage.removeItem(CHAVE_FORM); } catch (e) { /* ok */ }
-    final(`
-      <div class="ck-card ck-conf-hero"><div class="ck-selo" aria-hidden="true">✓</div><span class="ck-conf-chip">PEDIDO ${esc(r.pedido)} · ${new Date().toLocaleDateString('pt-BR')}</span>
-        <h2>Pedido confirmado!</h2><p>Obrigado pela compra${nomeB ? ', <b>' + esc(nomeB) + '</b>' : ''}! O pagamento foi aprovado e já estamos preparando a sua CureKnee.</p></div>
-      <div class="ck-card ck-conf-card"><h3>Resumo do pedido</h3>${itens}
-        <div class="ck-conf-tab">${linha('Produtos', brl(pk.preco))}${desc > 0 ? linha('Desconto (cupom)', '– ' + brl(desc)) : ''}${juros > 0 ? linha('Juros do parcelamento', brl(juros)) : ''}${linha('Frete', frete === 0 ? 'Grátis' : brl(frete), frete === 0 ? 'gr' : '')}<div class="tot"><span>Total pago</span><span>${brl(r.total)}</span></div></div>
-        <p class="ck-conf-txt"><b>Pagamento:</b> ${esc(pagto)}</p></div>
-      <div class="ck-card ck-conf-card"><h3>Entrega</h3>
-        <p class="ck-conf-txt"><b>${esc(val('f-nome'))}</b><br>${esc(val('f-rua'))}, ${esc(val('f-numero'))}${val('f-compl') ? ' · ' + esc(val('f-compl')) : ''}<br>${esc(val('f-bairro'))} · ${esc(val('f-cidade'))} - ${esc(val('f-uf'))}<br>CEP ${esc(cep)}</p>
-        ${prazo ? `<span class="ck-conf-tag">Prazo de entrega: ${esc(prazo ? prazo + ' · ' : '')}com código de rastreio</span>` : ''}</div>
-      <div class="ck-card ck-conf-card"><h3>Próximos passos</h3>
-        <ol class="ck-conf-tl">
-          <li class="feito"><span class="b" aria-hidden="true">✓</span><div><b>Pagamento aprovado</b><small>Recebemos o seu pedido.</small></div></li>
-          <li class="agora"><span class="b" aria-hidden="true">2</span><div><b>Em separação</b><small>Costuma levar de 1 a 3 dias úteis.</small></div></li>
-          <li><span class="b" aria-hidden="true">3</span><div><b>Enviado</b><small>O código de rastreio aparece em Minha conta.</small></div></li>
-          <li><span class="b" aria-hidden="true">4</span><div><b>Entregue</b><small>Se tiver qualquer problema, fale com a gente.</small></div></li>
-        </ol></div>
-      <div class="ck-conf-btns"><a class="ck-conf-btn azul" href="${contaLink}">Acessar minha conta</a><a class="ck-conf-btn verde" href="/">Voltar à loja</a></div>
-      <p class="ck-conf-aj">Dúvidas? <a href="/fale-conosco/">Fale conosco</a></p>`, 'conf');
+    const destino = '/regularizar-frete?pedido=' + encodeURIComponent(r.pedido);
+    final(`<div class="ck-card ck-conf-hero"><div class="ck-spinner" role="status" aria-label="Confirmando o pedido"></div>
+      <span class="ck-conf-chip">PEDIDO ${esc(r.pedido)}</span><h2>Pagamento confirmado!</h2>
+      <p>Recebemos o seu pagamento e estamos concluindo a confirmação do pedido.</p>
+      <p role="status" aria-live="polite"><b>Aguarde alguns instantes.</b> Você será direcionado automaticamente à próxima etapa.</p></div>`, 'conf');
+    setTimeout(() => { window.location.href = destino; }, 2200);
   }
 
   // ---------- início ----------
