@@ -12,7 +12,7 @@ describe("pixel UTMify fornecido", () => {
     runInNewContext(source, context);
     runInNewContext(source, context);
 
-    expect(testWindow).toHaveProperty("pixelId", "6b20c52924c292d3252568aa");
+    expect(testWindow).toHaveProperty("pixelId", "6b25a022da06af7402534793");
     expect(source).not.toContain("6b14ae5832b6590095628129");
     const pixels = testDocument.querySelectorAll('script[src="https://cdn.utmify.com.br/scripts/pixel/pixel.js"]');
     expect(pixels).toHaveLength(1);
