@@ -92,4 +92,34 @@ describe("campos do checkout", () => {
     expect(document.querySelector(".ea-comp")).not.toHaveAttribute("hidden");
     expect(document.querySelector(".ea-rua")).not.toHaveAttribute("hidden");
   });
+
+  it("não tira o foco de outro campo quando a consulta do CEP termina", async () => {
+    let concluir: ((valor: Response) => void) | undefined;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
+      if (String(input).includes("viacep.com.br")) return new Promise<Response>((resolve) => { concluir = resolve; });
+      return Promise.resolve(respostaJson({ opcoes: [{ id: "expresso", preco: 1573 }] }));
+    }));
+    await abrirCheckout();
+    preencher("f-cep", "01310100");
+    const email = preencher("f-email", "maria@example.com");
+    email.focus();
+    if (!concluir) throw new Error("Consulta não iniciada");
+    concluir(respostaJson({ logradouro: "Rua das Flores", bairro: "Centro", localidade: "São Paulo", uf: "SP" }));
+    await vi.waitFor(() => expect(document.getElementById("st-cep")).toHaveTextContent("Endereço preenchido"));
+    expect(document.activeElement).toBe(email);
+  });
+
+  it("permite repetir uma consulta que falhou ao sair do campo CEP", async () => {
+    const consulta = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).includes("viacep.com.br") || String(input).includes("brasilapi.com.br")) throw new Error("offline");
+      return respostaJson({ opcoes: [{ id: "expresso", preco: 1573 }] });
+    });
+    vi.stubGlobal("fetch", consulta);
+    await abrirCheckout();
+    const cep = preencher("f-cep", "01310100");
+    await vi.waitFor(() => expect(document.getElementById("st-cep")).toHaveTextContent("Não foi possível consultar"));
+    consulta.mockImplementation(async () => respostaJson({ logradouro: "Rua das Flores", bairro: "Centro", localidade: "São Paulo", uf: "SP", opcoes: [{ id: "expresso", preco: 1573 }] }));
+    cep.dispatchEvent(new Event("blur"));
+    await vi.waitFor(() => expect(document.getElementById("st-cep")).toHaveTextContent("Endereço preenchido"));
+  });
 });

@@ -231,7 +231,7 @@
   let cepRequestId = 0, cepController = null;
   async function buscarCep() {
     const cep = dig($('#f-cep').value);
-    if (cep.length !== 8 || E.cepAtual === cep && E.cepConsultado === cep) return;
+    if (cep.length !== 8 || E.cepAtual === cep && (E.cepConsultado === cep || cepController)) return;
     if (cepController) cepController.abort();
     const requestId = ++cepRequestId;
     if (E.cepAtual && E.cepAtual !== cep) {
@@ -297,9 +297,12 @@
       st.textContent = faltou.length ? 'CEP encontrado. Complete os campos restantes.' : 'Endereço preenchido automaticamente. Informe o número.';
       CAMPOS_CEP.forEach((id) => { if ($('#' + id).value) erro(id, ''); });
       salvarForm();
-      (faltou.length ? $('#' + faltou[0]) : $('#f-numero')).focus({ preventScroll: true });
+      // A consulta não pode interromper quem já passou a preencher outro campo.
+      if (document.activeElement === $('#f-cep')) {
+        (faltou.length ? $('#' + faltou[0]) : $('#f-numero')).focus({ preventScroll: true });
+      }
     } catch (error) {
-      if (requestId === cepRequestId && E.cepAtual === cep) {
+      if (requestId === cepRequestId && E.cepAtual === cep && dig($('#f-cep').value) === cep) {
         st.className = 'ck-status';
         st.textContent = controller.signal.aborted
           ? 'A consulta demorou demais. Tente novamente ou preencha o endereço manualmente.'
@@ -569,12 +572,12 @@
     final(`<section class="ck-pix-modal" aria-labelledby="ck-pix-title">
       <div class="ck-pix-top"><span class="ck-pix-mark" aria-hidden="true">✓</span><span class="ck-pix-label">PAGAMENTO VIA PIX</span></div>
       <h2 id="ck-pix-title">Seu Pix está pronto</h2>
-      <p class="ck-pix-intro">Escaneie o QR Code com o aplicativo do seu banco ou copie o código Pix abaixo.</p>
+      <p class="ck-pix-intro">Falta só pagar no aplicativo do seu banco para concluir a compra.</p>
       <div class="ck-pix-total"><span>Valor a pagar</span><strong>${brl(r.total)}</strong></div>
-      ${img ? `<div class="ck-pix-qrwrap"><img class="ck-qr" src="${esc(img)}" alt="QR Code para pagamento Pix" width="230" height="230"></div>` : '<p class="ck-pix-noqr">Use o código Pix copia e cola abaixo para concluir o pagamento.</p>'}
-      <div class="ck-pix-copytitle">Pix copia e cola</div>
+      ${img ? `<div class="ck-pix-qrwrap"><img class="ck-qr" src="${esc(img)}" alt="QR Code para pagamento Pix" width="230" height="230"></div>` : '<p class="ck-pix-noqr">Você pode concluir o pagamento com o código Pix copia e cola.</p>'}
+      <div class="ck-pix-copytitle">Pague pelo celular com Pix copia e cola</div>
       <div class="ck-copia"><input type="text" readonly id="pix-codigo" value="${esc(r.pix.copiaECola)}" aria-label="Código Pix copia e cola"><button type="button" class="ck-btn ck-btn--leve" id="pix-copiar">Copiar código</button></div>
-      <p class="ck-pix-help">Abra o app do banco, escolha Pix, selecione “Copia e Cola” e cole o código.</p>
+      <p class="ck-pix-help">Copie o código, abra o app do banco e cole em “Pix Copia e Cola”. Se estiver em outro aparelho, escaneie o QR Code.</p>
       <div class="ck-pix-expiry">Código válido por <strong class="ck-tempo" id="pix-tempo"></strong></div>
       <p class="ck-pix-status" id="pix-status" role="status" aria-live="polite"><span class="ck-pix-dot"></span>Aguardando a confirmação do pagamento…</p>
       <p class="ck-pix-foot">Esta tela será atualizada automaticamente assim que o pagamento for confirmado.</p>
@@ -669,6 +672,9 @@
     $('#f-uf').addEventListener('input', () => { $('#f-uf').value = $('#f-uf').value.toUpperCase().replace(/[^A-Z]/g, ''); });
     Object.keys(REGRAS).forEach((id) => { const el = $('#' + id); if (!el) return; el.addEventListener('blur', () => { if (el.value) valida(id, true); }); el.addEventListener('input', () => { if (el.classList.contains('inv') || (id === 'f-cpf' && dig(el.value).length === 11)) valida(id, true); salvarForm(); }); });
     $('#f-cep').addEventListener('input', () => { if (dig($('#f-cep').value).length === 8) buscarCep(); else { cepRequestId++; if (cepController) { cepController.abort(); cepController = null; } E.cepAtual = null; E.cepConsultado = null; CAMPOS_CEP.forEach((i) => { destravar(i, true); exibirCampoEndereco(i, false); }); exibirCampoEndereco('f-numero', false); exibirCampoEndereco('f-compl', false); $('#st-cep').textContent = ''; E.frete = null; $('#ck-frete').innerHTML = '<p class="ck-dica">Informe o CEP para ver o prazo de entrega.</p>'; recalcular(); } });
+    $('#f-cep').addEventListener('blur', () => {
+      if (dig($('#f-cep').value).length === 8 && E.cepConsultado !== dig($('#f-cep').value)) buscarCep();
+    });
     document.querySelectorAll('input[name=metodo]').forEach((i) => i.addEventListener('change', () => escolherMetodo('pix')));
     // Cupons não estão disponíveis nesta página; sua ausência não pode interromper o pagamento.
     $('#ck-cupom-ok')?.addEventListener('click', aplicarCupom);
