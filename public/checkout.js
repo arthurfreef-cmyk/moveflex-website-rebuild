@@ -572,12 +572,12 @@
     final(`<section class="ck-pix-modal" aria-labelledby="ck-pix-title">
       <div class="ck-pix-top"><span class="ck-pix-mark" aria-hidden="true">✓</span><span class="ck-pix-label">PAGAMENTO VIA PIX</span></div>
       <h2 id="ck-pix-title">Seu Pix está pronto</h2>
-      <p class="ck-pix-intro">Falta só pagar no aplicativo do seu banco para concluir a compra.</p>
+      <p class="ck-pix-intro">Escaneie o QR Code com o aplicativo do seu banco ou copie o código Pix abaixo.</p>
       <div class="ck-pix-total"><span>Valor a pagar</span><strong>${brl(r.total)}</strong></div>
-      ${img ? `<div class="ck-pix-qrwrap"><img class="ck-qr" src="${esc(img)}" alt="QR Code para pagamento Pix" width="230" height="230"></div>` : '<p class="ck-pix-noqr">Você pode concluir o pagamento com o código Pix copia e cola.</p>'}
-      <div class="ck-pix-copytitle">Pague pelo celular com Pix copia e cola</div>
+      ${img ? `<div class="ck-pix-qrwrap"><img class="ck-qr" src="${esc(img)}" alt="QR Code para pagamento Pix" width="230" height="230"></div>` : '<p class="ck-pix-noqr">Use o código Pix copia e cola abaixo para concluir o pagamento.</p>'}
+      <div class="ck-pix-copytitle">Pix copia e cola</div>
       <div class="ck-copia"><input type="text" readonly id="pix-codigo" value="${esc(r.pix.copiaECola)}" aria-label="Código Pix copia e cola"><button type="button" class="ck-btn ck-btn--leve" id="pix-copiar">Copiar código</button></div>
-      <p class="ck-pix-help">Copie o código, abra o app do banco e cole em “Pix Copia e Cola”. Se estiver em outro aparelho, escaneie o QR Code.</p>
+      <p class="ck-pix-help">Abra o app do banco, escolha Pix, selecione “Copia e Cola” e cole o código.</p>
       <div class="ck-pix-expiry">Código válido por <strong class="ck-tempo" id="pix-tempo"></strong></div>
       <p class="ck-pix-status" id="pix-status" role="status" aria-live="polite"><span class="ck-pix-dot"></span>Aguardando a confirmação do pagamento…</p>
       <p class="ck-pix-foot">Esta tela será atualizada automaticamente assim que o pagamento for confirmado.</p>
