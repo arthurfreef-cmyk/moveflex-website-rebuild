@@ -1,0 +1,9 @@
+.kit-exit-dialog{position:relative;width:min(440px,calc(100% - 32px));max-height:90dvh;overflow:auto;padding:36px 24px 24px;text-align:center;color:var(--navy);border-radius:20px}
+.kit-exit-dialog h2{font-size:26px;line-height:1.2;margin:12px 0}
+.kit-exit-dialog p{font-size:14px;line-height:1.5}
+.kit-exit-close{position:absolute;top:8px;right:10px;font-size:28px}
+.kit-exit-price{display:flex;align-items:center;justify-content:center;gap:14px;margin:20px 0}
+.kit-exit-price del{color:var(--muted);font-size:18px}
+.kit-exit-price strong{font-size:42px;color:var(--green)}
+.kit-exit-dialog .button{width:100%;margin-top:12px;min-height:54px;font-size:14px}
+.kit-exit-decline{display:block;width:100%;padding:14px 0 0;border:0;background:transparent;color:var(--muted);text-decoration:underline;font:inherit;font-size:12px}

@@ -13,11 +13,11 @@ function respostaJson(body: unknown, status = 200): Response {
   } as Response;
 }
 
-async function abrirCheckout(): Promise<void> {
+async function abrirCheckout(pkg = "single", downsell = false): Promise<void> {
   document.body.innerHTML = checkoutHtml;
   localStorage.setItem("cureknee_cart", JSON.stringify({
-    pkg: "single",
-    units: [{ tamanho: "M", lado: "Left" }],
+    pkg, downsell,
+    units: pkg === "pair" ? [{ tamanho: "M", lado: "Left" }, { tamanho: "G", lado: "Right" }] : [{ tamanho: "M", lado: "Left" }],
     t: Date.now(),
   }));
   Element.prototype.scrollIntoView = vi.fn();
@@ -78,6 +78,35 @@ describe("fluxos de continuação do checkout", () => {
     expect(modal?.hidden).toBe(true);
     const carrinho = JSON.parse(localStorage.getItem("cureknee_ck_cart") || "null") as { downsell?: boolean } | null;
     expect(carrinho?.downsell).toBe(true);
+  });
+
+  it("aplica R$ 47 ao kit 2 sem alterar suas unidades e persiste o aceite", async () => {
+    await abrirCheckout("pair");
+    document.dispatchEvent(new MouseEvent("mouseout", { clientY: -1, relatedTarget: null, bubbles: true }));
+    const aceitar = document.getElementById("ck-exit-aceitar");
+    if (!(aceitar instanceof HTMLButtonElement)) throw new Error("Oferta ausente");
+    aceitar.click();
+    expect(document.getElementById("rs-preco")).toHaveTextContent("R$ 47,00");
+    const cart = JSON.parse(localStorage.getItem("cureknee_ck_cart") || "null") as { pkg: string; downsell: boolean; units: unknown[] };
+    expect(cart.pkg).toBe("pair");
+    expect(cart.downsell).toBe(true);
+    expect(cart.units).toEqual([{ tamanho: "M", lado: "Left" }, { tamanho: "G", lado: "Right" }]);
+  });
+
+  it("mantém R$ 67 quando o cliente recusa a oferta do kit 2", async () => {
+    await abrirCheckout("pair");
+    document.dispatchEvent(new MouseEvent("mouseout", { clientY: -1, relatedTarget: null, bubbles: true }));
+    const recusar = document.getElementById("ck-exit-recusar");
+    if (!(recusar instanceof HTMLButtonElement)) throw new Error("Recusa ausente");
+    recusar.click();
+    expect(document.getElementById("rs-preco")).toHaveTextContent("R$ 67,00");
+  });
+
+  it("recupera a oferta aceita na loja sem abrir outra oferta", async () => {
+    await abrirCheckout("pair", true);
+    expect(document.getElementById("rs-preco")).toHaveTextContent("R$ 47,00");
+    document.dispatchEvent(new MouseEvent("mouseout", { clientY: -1, relatedTarget: null, bubbles: true }));
+    expect(document.getElementById("ck-exit")).toHaveAttribute("hidden");
   });
 
   it("volta ao formulário preenchido quando o cliente gera um novo Pix após a expiração", async () => {

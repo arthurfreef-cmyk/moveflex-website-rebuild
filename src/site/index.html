@@ -14,7 +14,8 @@
   <script src="/tracking.js?v=20261218-utmify" defer></script>
   <script src="/header.js?v=20261124g" defer></script>
   <script src="/config.js?v=20261209-precos" defer></script>
-  <script src="/app.js?v=20261124h" defer></script>
+  <link rel="stylesheet" href="/exit-offer.css?v=20261220">
+  <script src="/app.js?v=20261220-kit2-exit" defer></script>
 <!-- SEO:START -->
 <link rel="canonical" href="https://cureknee.lovable.app/">
 <meta property="og:url" content="https://cureknee.lovable.app/">
@@ -152,5 +153,15 @@
 <dialog id="order-dialog" class="dialog order-dialog" aria-labelledby="order-title"><div class="dialog-top"><p class="eyebrow">SEU PRÓXIMO PASSO</p><button class="close-dialog" type="button" aria-label="Fechar resumo do pedido"><svg class="icon icon-x" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18" />
   <path d="m6 6 12 12" /></svg></button></div><h2 id="order-title">Confira seu pedido.</h2><p class="order-intro">Confira a quantidade, o tamanho e o lado de cada joelheira antes de continuar.</p><div class="order-product"><div class="order-image"><img src="/assets/cureknee-produto-1.jpg" alt="Joelheira CureFlex" width="1080" height="1080" loading="lazy" decoding="async"></div><div><h3>Joelheira CureFlex</h3><p id="order-package"></p></div></div><table class="order-table"><caption class="sr-only">Itens do seu pedido</caption><thead><tr><th scope="col">Quantidade</th><th scope="col">Tamanho</th><th scope="col">Joelho</th></tr></thead><tbody id="order-items"></tbody></table><div class="order-total-row"><span>Total do kit</span><strong id="order-total"></strong></div><button type="button" id="edit-order" class="edit-order">Alterar meu pedido</button><p id="checkout-description">Tudo certo com os itens acima? Continue para concluir sua compra.</p><a id="checkout-link" class="button" href="/checkout/"><span id="checkout-button-label">Continuar para compra</span> <span aria-hidden="true"><svg class="icon icon-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10" />
   <path d="M7 17 17 7" /></svg></span></a><p class="fine-print">Confira os itens e valores antes de prosseguir. A finalização de pagamento está temporariamente indisponível.</p></dialog>
+<dialog id="kit-exit-dialog" class="dialog kit-exit-dialog" aria-labelledby="kit-exit-title" aria-describedby="kit-exit-desc">
+  <button type="button" class="close-dialog kit-exit-close" aria-label="Fechar oferta exclusiva">×</button>
+  <p class="eyebrow">OFERTA EXCLUSIVA</p>
+  <h2 id="kit-exit-title">Antes de sair, aproveite seu kit 2!</h2>
+  <p id="kit-exit-desc">Leve 2 unidades da CureFlex com uma condição especial.</p>
+  <div class="kit-exit-price"><del>R$ 67,00</del><strong>R$ 47,00</strong></div>
+  <p>Economize R$ 20,00 no kit. Mantenha o tamanho e os lados escolhidos.</p>
+  <button type="button" id="kit-exit-accept" class="button">QUERO MEU KIT 2 POR R$ 47,00</button>
+  <button type="button" class="close-dialog kit-exit-decline">Não, obrigado. Continuar sem desconto</button>
+</dialog>
 </body>
 </html>

@@ -12,6 +12,8 @@
   let selectedPackage = config.packages.find(p => p.id === config.defaultPackage) || config.packages[0];
   const choices = [{size:0,side:'Left'}];
   let kitSide='Both';
+  let pairOfferAccepted=false, exitOfferShown=false;
+  const selectedPrice=()=>selectedPackage.id==='pair'&&pairOfferAccepted?47:selectedPackage.price;
   const make = (tag, cls, text) => {const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
   $('#sizes').replaceChildren();
   sizes.forEach((size,i) => {
@@ -50,7 +52,7 @@
     });
     
   }
-  function updateSticky(){$('#sticky-price').textContent=selectedPackage.title+' · '+money(selectedPackage.price);}
+  function updateSticky(){$('#sticky-price').textContent=selectedPackage.title+' · '+money(selectedPrice());}
   renderSides();updateSticky();
   $('#year').textContent=String(new Date().getFullYear());
   let slide=0;
@@ -82,7 +84,7 @@
     try{
       // Invalida qualquer pacote antigo guardado pelo checkout antes de salvar a nova seleção.
       localStorage.removeItem('cureknee_ck_cart');
-      localStorage.setItem('cureknee_cart',JSON.stringify({pkg:selectedPackage.id,units,t:Date.now()}));
+      localStorage.setItem('cureknee_cart',JSON.stringify({pkg:selectedPackage.id,units,downsell:selectedPackage.id==='pair'&&pairOfferAccepted,t:Date.now()}));
     }catch(e){}
     window.dispatchEvent(new Event('mf-carrinho'));
   }
@@ -94,11 +96,11 @@
       const c=JSON.parse(localStorage.getItem('cureknee_cart')||'null');
       const pack=c&&config.packages.find(p=>p.id===c.pkg);
       const valid=pack&&Array.isArray(c.units)&&c.units.length===pack.quantity&&c.units.every(u=>sizes.some(s=>s.label===u.tamanho)&&(u.lado==='Left'||u.lado==='Right'));
-      return valid?{pack,units:c.units}:null;
+      return valid?{pack,units:c.units,downsell:c.downsell===true&&pack.id==='pair'}:null;
     }catch(e){return null;}
   }
   function renderOrder(cart){
-    $('#order-package').textContent=cart.pack.title;$('#order-total').textContent=money(cart.pack.price);
+    $('#order-package').textContent=cart.pack.title;$('#order-total').textContent=money(cart.downsell?47:cart.pack.price);
     const items=$('#order-items');items.replaceChildren();
     const grouped=[];cart.units.forEach(u=>{const g=grouped.find(x=>x.tamanho===u.tamanho&&x.lado===u.lado);if(g)g.quantity++;else grouped.push({tamanho:u.tamanho,lado:u.lado,quantity:1});});
     grouped.forEach(g=>{const row=make('tr');row.append(make('td','',g.quantity+' '+(g.quantity===1?'unidade':'unidades')),make('td','',g.tamanho),make('td','',g.lado==='Left'?'Esquerdo':'Direito'));items.append(row);});
@@ -121,12 +123,30 @@
     e.preventDefault();
     const lines=orderLines();
     saveCart(lines);
-    currentTrackingOrder={value:selectedPackage.price,currency:config.currency,items:lines.map(line=>({id:'MF-'+sizes[choices[0].size].label+'-'+(line.side==='Left'?'E':'D'),quantity:line.quantity}))};
-    window.CureKneePixel?.addToCart(currentTrackingOrder);
+    currentTrackingOrder={value:selectedPrice(),currency:config.currency,items:lines.map(line=>({id:'MF-'+sizes[choices[0].size].label+'-'+(line.side==='Left'?'E':'D'),quantity:line.quantity}))};
+    try{window.CureKneePixel?.addToCart(currentTrackingOrder);}catch(e){/* Rastreamento não pode interromper o checkout. */}
     window.location.href='/checkout/';
   });
   // Vindo de outra página pelo ícone do carrinho (/?carrinho=1): abre o pop-up e limpa o endereço.
   if(new URLSearchParams(window.location.search).has('carrinho')){try{history.replaceState(null,'',window.location.pathname+window.location.hash);}catch(e){}setTimeout(window.mfAbrirCarrinho,60);}
+  const exitDialog=$('#kit-exit-dialog');
+  function showExitOffer(){
+    if(exitOfferShown||pairOfferAccepted||selectedPackage.id!=='pair'||$('dialog[open]'))return false;
+    exitOfferShown=true;openDialog(exitDialog);return true;
+  }
+  $('#kit-exit-accept').addEventListener('click',()=>{
+    pairOfferAccepted=true;exitDialog.close();
+    const pairPrice=$('#packages input[value="pair"]').closest('label').querySelector('.package-price');
+    pairPrice.querySelector('strong').textContent=money(47);pairPrice.querySelector('s').textContent=money(67);
+    updateSticky();saveCart(orderLines());
+    $('#purchase-form').requestSubmit();
+  });
+  document.addEventListener('mouseout',e=>{if(e.clientY<=0&&e.relatedTarget==null)showExitOffer();});
+  // Uma única oferta ao voltar; depois o histórico continua livre.
+  try{
+    history.pushState({kitExitGuard:true},'',location.href);
+    window.addEventListener('popstate',()=>{if(showExitOffer())history.pushState({kitExitGuard:true},'',location.href);});
+  }catch(e){/* A navegação segue disponível. */}
   const sticky=$('#sticky-buy');
   const observer=new IntersectionObserver(entries=>{sticky.hidden=entries[0].isIntersecting||window.scrollY<300;},{threshold:0});observer.observe($('#purchase-form'));
   window.addEventListener('scroll',()=>{if(window.scrollY<300)sticky.hidden=true;},{passive:true});

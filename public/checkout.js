@@ -33,7 +33,7 @@
 
   // ---------- carrinho ----------
   const pacoteAtual = () => pacotes.find((p) => p.id === E.pkg);
-  const precoProduto = () => E.downsell && E.pkg === 'single' ? 2490 : pacoteAtual().preco;
+  const precoProduto = () => E.downsell ? (E.pkg === 'pair' ? 4700 : E.pkg === 'single' ? 2490 : pacoteAtual().preco) : pacoteAtual().preco;
   function ladosPadrao(qtd, primeiro) {
     if (qtd === 1) return [primeiro || 'Left'];
     const a = []; for (let i = 0; i < qtd; i++) a.push(i < qtd / 2 ? 'Left' : 'Right'); return a;
@@ -51,7 +51,7 @@
       }
       const p = c && pacotes.find((x) => x.id === c.pkg);
       if (p && Array.isArray(c.units) && c.units.length === p.qtd && c.units.every((u) => TAMANHOS.some((t) => t[0] === u.tamanho) && LADOS[u.lado])) {
-        E.pkg = p.id; E.units = c.units.map((u) => ({ tamanho: u.tamanho, lado: u.lado })); E.downsell = c.downsell === true && p.id === 'single';
+        E.pkg = p.id; E.units = c.units.map((u) => ({ tamanho: u.tamanho, lado: u.lado })); E.downsell = c.downsell === true && (p.id === 'single' || p.id === 'pair');
         try { localStorage.setItem(CHAVE_CHECKOUT, JSON.stringify({ pkg: E.pkg, units: E.units, downsell: E.downsell, t: c.t || Date.now() })); localStorage.removeItem(CHAVE_CARRINHO); } catch (e) { /* ok */ }   // o carrinho passa a viver só no checkout
         return true;
       }
@@ -400,7 +400,13 @@
   }
   function abrirDownsell() {
     const modal = $('#ck-exit');
-    if (!modal || !modal.hidden || E.exitShown || E.enviando || $('#ck-conteudo').hidden) return;
+    if (!modal || !modal.hidden || E.exitShown || E.downsell || E.enviando || $('#ck-conteudo').hidden) return;
+    const pair = E.pkg === 'pair';
+    modal.querySelector('.ck-exit__tag').textContent = pair ? 'OFERTA EXCLUSIVA' : 'OFERTA ESPECIAL';
+    $('#ck-exit-desc').textContent = pair ? 'Leve o kit com 2 unidades da CureFlex por apenas:' : 'Finalize agora com 1 unidade da CureFlex por apenas:';
+    modal.querySelector('del').textContent = pair ? 'R$ 67,00' : 'R$ 27,00';
+    modal.querySelector('.ck-exit__preco strong').textContent = pair ? 'R$ 47,00' : 'R$ 24,90';
+    $('#ck-exit-aceitar').textContent = pair ? 'QUERO MEU KIT 2 POR R$ 47,00' : 'QUERO APROVEITAR POR R$ 24,90';
     E.exitShown = true;
     modal.hidden = false;
     document.body.classList.add('ck-exit-aberto');
@@ -413,11 +419,16 @@
     document.body.classList.remove('ck-exit-aberto');
   }
   function aceitarDownsell() {
-    const single = pacotes.find((p) => p.id === 'single');
-    if (!single) return fecharDownsell();
-    E.pkg = 'single';
-    E.units = [E.units[0] || ladosPadrao(1)[0]].map((u) => typeof u === 'string' ? { tamanho: 'M', lado: u } : u);
+    if (E.enviando || $('#ck-conteudo').hidden) return fecharDownsell();
+    const pair = E.pkg === 'pair';
+    if (!pair) {
+      const single = pacotes.find((p) => p.id === 'single');
+      if (!single) return fecharDownsell();
+      E.pkg = 'single';
+      E.units = [E.units[0] || ladosPadrao(1)[0]].map((u) => typeof u === 'string' ? { tamanho: 'M', lado: u } : u);
+    }
     E.downsell = true;
+    E.idem = null;
     E.cupom = null;
     const campoCupom = $('#f-cupom');
     if (campoCupom) campoCupom.value = '';
@@ -427,7 +438,7 @@
     fecharDownsell();
     const aviso = document.createElement('p');
     aviso.className = 'ck-downsell-aviso';
-    aviso.textContent = 'Desconto especial aplicado: 1 unidade por R$ 24,90.';
+    aviso.textContent = pair ? 'Oferta exclusiva aplicada: kit com 2 unidades por R$ 47,00.' : 'Desconto especial aplicado: 1 unidade por R$ 24,90.';
     const resumo = $('#s-resumo');
     resumo.querySelector('.ck-downsell-aviso')?.remove();
     resumo.appendChild(aviso);

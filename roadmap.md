@@ -1,5 +1,5 @@
-# Revisão do checkout
+# Oferta exclusiva do kit 2
 
-- [x] Reproduzir e corrigir interrupção de foco e repetição da consulta do CEP.
-- [x] Melhorar a tela do Pix sem adicionar campos, número de pedido ou CTA fixo.
-- [x] Verificar os testes e o checkout no computador e no celular.
+- [x] Criar oferta de saída na loja e no checkout: kit 2 de R$ 67 por R$ 47.
+- [x] Aplicar o desconto na cobrança sem alterar frete ou Pix principal.
+- [x] Testar aceite, recusa, persistência e geração do Pix (cobranças simuladas).
