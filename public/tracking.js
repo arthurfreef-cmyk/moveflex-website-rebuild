@@ -36,6 +36,40 @@
   const PIXEL_ID='1667663018230672';
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   window.fbq('init',PIXEL_ID);
+
+  // Correspondência avançada manual: usa somente dados que o próprio cliente
+  // preencheu no checkout. O Pixel da Meta aplica SHA-256 automaticamente.
+  let advancedMatchingKey='';
+  function atualizarCorrespondenciaAvancada(){
+    const value=id=>document.getElementById(id)?.value?.trim()||'';
+    const email=value('f-email').toLowerCase();
+    const phone=value('f-celular').replace(/\\D/g,'');
+    const name=value('f-nome').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().split(/\\s+/);
+    const cep=value('f-cep').replace(/\\D/g,'');
+    const city=value('f-cidade').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim();
+    const state=value('f-uf').toLowerCase().trim();
+    const matching={};
+    if(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))matching.em=email;
+    if(phone.length>=10&&phone.length<=13)matching.ph=phone;
+    if(name[0]&&name[0].length>1)matching.fn=name[0];
+    if(name.length>1&&name[name.length-1].length>1)matching.ln=name[name.length-1];
+    if(cep.length===8)matching.zp=cep;
+    if(city)matching.ct=city;
+    if(state.length===2)matching.st=state;
+    matching.country='br';
+    const key=JSON.stringify(matching);
+    if(key===advancedMatchingKey||Object.keys(matching).length===1)return;
+    advancedMatchingKey=key;
+    try{window.fbq('init',PIXEL_ID,matching);}catch(e){/* ok */}
+  }
+  ['f-email','f-celular','f-nome','f-cep','f-cidade','f-uf'].forEach(id=>{
+    const field=document.getElementById(id);
+    if(field){
+      field.addEventListener('change',atualizarCorrespondenciaAvancada);
+      field.addEventListener('blur',atualizarCorrespondenciaAvancada);
+    }
+  });
+  atualizarCorrespondenciaAvancada();
   const uuid=()=>window.crypto?.randomUUID?.()||'mf-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
   const cookie=n=>{const m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';};
   const store=(kind,k,v)=>{try{const s=kind==='s'?sessionStorage:localStorage;if(v===undefined)return s.getItem(k);s.setItem(k,v);}catch(e){return null;}};
